@@ -140,6 +140,18 @@ Les codes marqués « — » côté client concernent des routes REST que le cli
 | `ERROR_REWARD_INVALID` | 400 | REST | Récompense mal formée (`details.field` : `kind`, `value`, `species`) | `phantasmon.rewards.error.invalid` |
 | `ERROR_REWARD_DUPLICATE` | 409 | REST | Le joueur a déjà cette récompense (même type, même valeur, même espèce) | `phantasmon.rewards.error.duplicate` |
 | `ERROR_REWARD_NOT_FOUND` | 404 | REST | Récompense inconnue (déjà retirée) | `phantasmon.rewards.error.not_found` |
+| `ERROR_REPLAY_NOT_FOUND` | 404 | REST | Replay ou entrée absent des listes de l'appelant | `phantasmon.replay.error.not_found` |
+| `ERROR_REPLAY_INVALID` | 400 | REST | Replay ou modification mal formé (`details.field`) | `phantasmon.replay.error.invalid` |
+| `ERROR_REPLAY_TOO_LARGE` | 413 | REST | Enregistrement de plus de 4 Mio (`details.max_bytes`) | — (envoi automatique, journalisé) |
+| `ERROR_REPLAY_BATTLE_NOT_FOUND` | 404 | REST | `POST /replays` : combat inconnu | — (envoi automatique, journalisé) |
+| `ERROR_REPLAY_BATTLE_NOT_OVER` | 409 | REST | `POST /replays` : le combat n'est pas fini | — (le client réessaie plus tard) |
+| `ERROR_REPLAY_NOT_ALLOWED` | 400 | REST | `POST /replays` : combat solo ou contre un PNJ, pas enregistré | — (envoi automatique, journalisé) |
+| `ERROR_REPLAY_DUPLICATE` | 409 | REST | `POST /replays` : ce combat a déjà son replay | — (le client oublie son envoi en attente) |
+| `ERROR_REPLAY_PLAYER_UNKNOWN` | 404 | REST | Partage : aucun joueur Phantasmon de ce pseudo | `phantasmon.replay.error.player_unknown` |
+| `ERROR_REPLAY_SHARE_SELF` | 400 | REST | Partage avec soi-même | `phantasmon.replay.error.share_self` |
+| `ERROR_REPLAY_ALREADY_OWNED` | 409 | REST | Ce joueur a déjà ce replay (`details.name`) | `phantasmon.replay.error.already_owned` |
+| `ERROR_REPLAY_SHARE_LIMIT` | 429 | REST | Plus de 20 partages en 24 h (`details.limit`) | `phantasmon.replay.error.share_limit` |
+| `ERROR_REPLAY_FAVOURITE_LIMIT` | 409 | REST | Déjà 50 favoris dans cette liste (`details.limit`) | `phantasmon.replay.error.favourite_limit` |
 | `ERROR_HUB_SCHEMATIC_KIND` | 400 | REST | Schematic envoyé à un hub d'add-on (seuls les hubs classiques en reçoivent) | `phantasmon.hub.error.schematic_kind` |
 | `ERROR_HUB_SCHEMATIC_NAME` | 400 | REST | Nom de fichier refusé (caractères, extension `.schem` / `.litematic`) | `phantasmon.hub.error.schematic_name` |
 | `ERROR_HUB_SCHEMATIC_TOO_LARGE` | 413 | REST | Schematic vide ou de plus de 16 Mio | `phantasmon.hub.error.schematic_too_large` |

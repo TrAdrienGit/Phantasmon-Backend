@@ -319,6 +319,15 @@ Les Ghost suivent toujours leur propriétaire : `SendOutGhost` / `RecallGhost` (
 Tout type que le cœur ne connaît pas est confié aux add-ons chargés (`addon/WsMessageHandler`) ; aucun ne le prend :
 `ERROR_WS_UNKNOWN_MESSAGE_TYPE`. Les messages `Events*` de Phantasmon Events sont décrits dans [`Phantasmon-Events/Documentation/backend-reference.md`](../../../Phantasmon-Events/Documentation/backend-reference.md).
 
+## 6 quater. Replays (2026-11-29)
+
+Envoyés par `ReplayService`, uniquement aux joueurs connectés :
+
+| S2C | `data` | Destinataire |
+|---|---|---|
+| `ReplaysChanged` | `{ "kind" }` | Les deux joueurs, quand le replay de leur combat est enregistré (`POST /replays`) |
+| `ReplayShared` | `{ "entry_uuid", "replay_uuid", "from_name", "player_a_name", "player_b_name" }` | Le joueur à qui un replay vient d'être partagé |
+
 ## 7. Écarts avec le CAD
 
 `BattleAction` (C2S) et `BattleState` (S2C) prévus par le CAD (Partie 2 §11) n'existent pas : ils sont remplacés

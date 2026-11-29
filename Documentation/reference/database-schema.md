@@ -30,6 +30,9 @@ erDiagram
     PLAYERS |o--o{ HUBS : "crée (admin, V14)"
     PLAYERS ||--o| TRAINER_PROFILES : "profil d'animation (V20)"
     PLAYERS ||--o| HUB_CHAT_MUTES : "muet dans le chat des hubs (V21)"
+    BATTLE_SESSIONS |o--o| BATTLE_REPLAYS : "enregistré (V28)"
+    BATTLE_REPLAYS ||--|| BATTLE_REPLAY_DATA : "enregistrement (V28)"
+    BATTLE_REPLAYS ||--o{ REPLAY_ENTRIES : "dans la liste de (V28)"
 
     PLAYERS {
         uuid uuid PK
@@ -340,6 +343,50 @@ Les apparences qu'un admin a données à un joueur ; l'apparence d'un Pokémon r
 
 Unicité : `(player_uuid, kind, value, COALESCE(species, ''))`.
 
+## 7 nonies. Replays de combats (V28, 2026-11-29)
+
+Voir `specifications/replays-cahier-des-charges.md`. Un combat Ghost entre deux joueurs, enregistré par le client hôte
+tel qu'un spectateur le voit, stocké **une fois** ; chaque joueur qui l'a dans sa liste en possède une entrée. Pas de FK
+vers `players` ni `battle_sessions` : un replay survit à l'effacement de l'un ou l'autre.
+
+**`battle_replays`**
+
+| Colonne | Type | Contrainte | Description |
+|---|---|---|---|
+| `uuid` | UUID | PK | |
+| `battle_session_uuid` | UUID | UNIQUE | Le combat d'origine (un seul replay par combat) |
+| `player_a`, `player_a_name`, `player_b`, `player_b_name` | UUID, VARCHAR(16) | NOT NULL | L'hôte (a) et l'invité (b), leurs pseudos au moment du combat |
+| `winner_uuid` | UUID | | NULL = égalité ou combat interrompu |
+| `result_reason` | VARCHAR(32) | | Raison de fin de la session (`FINISHED`, `FORFEIT`, `PARTNER_DISCONNECTED`…) |
+| `format`, `scene` | VARCHAR(64), VARCHAR(200) | | Format du lobby ; scène `<ambiance>\|<terrain>` (terrain League Reborn), `none` pour rien |
+| `teams` | JSONB | NOT NULL | Résumé d'affichage des deux équipes, fourni par l'hôte |
+| `turns`, `duration_ms` | INTEGER, BIGINT | NOT NULL | |
+| `played_at` | TIMESTAMPTZ | NOT NULL | Début du combat (`battle_sessions.created_at`) |
+| `versions` | JSONB | NOT NULL | Versions de Cobblemon, Phantasmon, Showtime à l'enregistrement |
+| `interrupted` | BOOLEAN | NOT NULL, défaut FALSE | Combat qui ne s'est pas fini normalement |
+| `size_bytes` | INTEGER | NOT NULL | Taille de l'enregistrement |
+
+**`battle_replay_data`** : `replay_uuid` (PK, FK `battle_replays` ON DELETE CASCADE), `data` (BYTEA, NOT NULL) : le
+fichier `.phr` gzip du client, opaque pour le backend (4 Mio au plus). À part pour que les listes ne le lisent jamais.
+
+**`replay_entries`**
+
+| Colonne | Type | Contrainte | Description |
+|---|---|---|---|
+| `uuid` | UUID | PK | |
+| `replay_uuid` | UUID | NOT NULL, FK `battle_replays` ON DELETE CASCADE | |
+| `owner_uuid` | UUID | NOT NULL | Le joueur dont c'est la liste |
+| `kind` | VARCHAR(8) | NOT NULL | `OWN` (son combat) ou `SHARED` (reçu) |
+| `shared_by_uuid`, `shared_by_name` | UUID, VARCHAR(16) | | Pour `SHARED` : qui l'a envoyé |
+| `favourite` | BOOLEAN | NOT NULL, défaut FALSE | Gardé hors de la limite de 20 (50 favoris au plus par liste) |
+| `title` | VARCHAR(40) | | Nom donné par le joueur |
+| `seen` | BOOLEAN | NOT NULL, défaut FALSE | Replay reçu déjà vu (badge « nouveau ») |
+| `added_at` | TIMESTAMPTZ | NOT NULL, défaut `now()` | |
+
+Unicité `(owner_uuid, replay_uuid)` ; index `(owner_uuid, kind, added_at DESC)` et `(shared_by_uuid, added_at)` (limite
+de partages par jour). `ReplayService` garde les 20 entrées non favorites les plus récentes de chaque liste, et efface
+un replay dès qu'il n'a plus aucune entrée.
+
 ## 8. État hors base
 
 | Structure | Service | Contenu |
@@ -382,6 +429,7 @@ Tout est perdu au redémarrage du backend (comportement voulu) et n'est pas part
 | V25 | `V25__hub_kinds.sql` | 2026-11-10 | D-41 : `hubs.kind` (`MIRROR` pour les anciens miroirs), `hubs.mirror` et `hubs.radius` supprimés, `hubs_size_check` générique, `hub_anchors.role` libre (VARCHAR(16)), `uq_hub_anchor_source` supprimé, `uq_hub_anchor_owner_hub` limité aux Anchors `NORMAL`. Les fichiers V18-V19 et V22-V24 sont passés dans le module Events : le cœur ignore leur trace dans son historique (`spring.flyway.ignore-migration-patterns=*:missing`) |
 | V26 | `V26__player_rewards.sql` | 2026-11-11 | Récompenses (TODO-37) : table `player_rewards` |
 | V27 | `V27__player_rewards_content.sql` | 2026-11-11 | Récompenses : intros et ambiances réservées, `player_rewards.value` passe à VARCHAR(130) |
+| V28 | `V28__battle_replays.sql` | 2026-11-29 | Replays de combats : tables `battle_replays`, `battle_replay_data`, `replay_entries` |
 
 ## 10. Décisions de schéma
 

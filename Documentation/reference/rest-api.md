@@ -618,6 +618,32 @@ ou mettre ce que ses récompenses couvrent pour cette espèce (`403 ERROR_LOOK_N
 scellée (`403 ERROR_LOOK_SEALED`) ; format invalide : `400 ERROR_LOOK_INVALID`. Purement esthétique : les combats ne
 la lisent pas.
 
+## Replays de combats (2026-11-29)
+
+Voir `specifications/replays-cahier-des-charges.md`. Un replay se lit par ses entrées : chaque joueur n'accède qu'aux
+replays de ses listes (`OWN` : ses combats, `SHARED` : reçus). Chaque liste garde ses 20 entrées non favorites les plus
+récentes ; 50 favoris au plus par liste.
+
+- `POST /replays` `{ "battle_uuid", "format"?, "scene"?, "teams", "turns", "duration_ms", "versions"?, "data" }`
+  (`data` : base64 du fichier `.phr` gzip, 4 Mio au plus) → `201` + l'entrée de l'appelant. **Hôte seulement**
+  (`403 ERROR_BATTLE_NOT_HOST`), combat terminé (`409 ERROR_REPLAY_BATTLE_NOT_OVER`), entre deux joueurs, pas en solo
+  ni contre un PNJ (`400 ERROR_REPLAY_NOT_ALLOWED`), une seule fois (`409 ERROR_REPLAY_DUPLICATE`) ;
+  `400 ERROR_REPLAY_INVALID` (`details.field`), `413 ERROR_REPLAY_TOO_LARGE`. Crée une entrée `OWN` pour chacun des
+  deux joueurs ; joueurs, pseudos, vainqueur et `interrupted` viennent de la session de combat.
+- `GET /replays?kind=OWN|SHARED` → `{ "kind", "limit": 20, "favourite_limit": 50, "entries": [...] }`, du plus récent
+  au plus ancien. Une entrée : `{ "entry_uuid", "replay_uuid", "kind", "favourite", "title", "seen", "added_at",
+  "shared_by_name", "player_a_uuid", "player_a_name", "player_b_uuid", "player_b_name", "winner_uuid", "result_reason",
+  "interrupted", "format", "scene", "teams", "turns", "duration_ms", "played_at", "versions", "size_bytes" }`.
+- `GET /replays/{replay_uuid}/data` → le fichier (`application/octet-stream`) ; `404 ERROR_REPLAY_NOT_FOUND` s'il n'est
+  dans aucune liste de l'appelant.
+- `PATCH /replay-entries/{uuid}` `{ "favourite"?, "title"?, "seen"? }` → l'entrée ; `title` vide = aucun, 40 caractères
+  au plus ; `409 ERROR_REPLAY_FAVOURITE_LIMIT` ; `404 ERROR_REPLAY_NOT_FOUND` (pas à lui).
+- `DELETE /replay-entries/{uuid}` → `204` : retiré de **sa** liste ; le replay est effacé quand plus personne ne l'a.
+- `POST /replay-entries/{uuid}/share` `{ "player_name" }` → `{ "recipient_name" }` : une entrée `SHARED` (non vue) chez
+  ce joueur, qui reçoit `ReplayShared` s'il est connecté. Un replay reçu peut être partagé à son tour.
+  `404 ERROR_REPLAY_PLAYER_UNKNOWN`, `400 ERROR_REPLAY_SHARE_SELF`, `409 ERROR_REPLAY_ALREADY_OWNED`,
+  `429 ERROR_REPLAY_SHARE_LIMIT` (20 envois par 24 h).
+
 ## Profils d'animation des dresseurs (Cobblemon Battle Showtime E3)
 
 Chaque joueur choisit dans Showtime une animation par moment du combat ; Phantasmon l'envoie ici et lit celles des
