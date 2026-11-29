@@ -74,7 +74,12 @@ public class ReplayService {
 
 	/** One entry of a list, with its replay's details (never its recording). */
 	public record ReplayView(UUID entryUuid, UUID replayUuid, String kind, boolean favourite, String title, boolean seen,
-			Instant addedAt, String sharedByName, UUID playerAUuid, String playerAName, UUID playerBUuid, String playerBName,
+			Instant addedAt, String sharedByName,
+			// Named by hand: SNAKE_CASE would write "player_auuid" (2026-11-29, the menu showed no names).
+			@com.fasterxml.jackson.annotation.JsonProperty("player_a_uuid") UUID playerAUuid,
+			@com.fasterxml.jackson.annotation.JsonProperty("player_a_name") String playerAName,
+			@com.fasterxml.jackson.annotation.JsonProperty("player_b_uuid") UUID playerBUuid,
+			@com.fasterxml.jackson.annotation.JsonProperty("player_b_name") String playerBName,
 			UUID winnerUuid, String resultReason, boolean interrupted, String format, String scene, Map<String, Object> teams,
 			int turns, long durationMs, Instant playedAt, Map<String, Object> versions, int sizeBytes) {
 

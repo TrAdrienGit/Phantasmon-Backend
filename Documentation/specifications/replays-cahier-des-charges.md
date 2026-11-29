@@ -4,7 +4,8 @@
 > `Phantasmon-Client/Documentation/specifications/`.
 >
 > **Statut** : décisions validées le 2026-11-29 (toutes les propositions retenues, section 9). R1 (enregistrement et
-> stockage) codé le 2026-11-29, à tester en jeu ; R2 à R5 à faire.
+> stockage) codé et vérifié en jeu le 2026-11-29 ; R2 (menu Replays, touche K) validé en jeu le 2026-11-30 ;
+> R3 à R5 à faire.
 
 ## 1. Ce que veut le joueur
 

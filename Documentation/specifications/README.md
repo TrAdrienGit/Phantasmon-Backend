@@ -15,7 +15,7 @@ réécrit au fil de l'eau : chaque écart d'implémentation est signalé par une
 | [Partie 3 — Compléments](cad-3-complements.md) | Légalité, échanges, handshake de version, TTL, sauvegardes, distribution, i18n | Valide ; prime sur la Partie 1 |
 | [Partie 4 — Plan de développement](cad-4-plan-developpement.md) | Phases 0 à 10 et critères de fin | Phases 0 à 9 terminées, phase 10 à faire |
 | [Phantasmon Network](network-cahier-des-charges.md) | Couche inter-serveurs : Hub Anchors, Global Hub, avatars distants ; jalons et étapes N0 à N5 | Jalon 1 (Hub social minimal) terminé le 2026-10-07 ; jalons suivants esquissés |
-| [Replays de combats](replays-cahier-des-charges.md) | Enregistrement, menu Replays (favoris, partage), lecteur en jeu ; jalons R1 à R5 | Décisions validées 2026-11-29 ; R1 codé, à tester en jeu |
+| [Replays de combats](replays-cahier-des-charges.md) | Enregistrement, menu Replays (favoris, partage), lecteur en jeu ; jalons R1 à R5 | Décisions validées 2026-11-29 ; R1 et R2 validés en jeu (2026-11-30), R3 en cours |
 
 ## Ordre de priorité en cas de contradiction
 
