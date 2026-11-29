@@ -5,7 +5,7 @@
 >
 > **Statut** : décisions validées le 2026-11-29 (toutes les propositions retenues, section 9). R1 (enregistrement et
 > stockage) codé et vérifié en jeu le 2026-11-29 ; R2 (menu Replays, touche K) validé en jeu le 2026-11-30 ;
-> R3 à R5 à faire.
+> R3 (lecteur de base) validé en jeu le 2026-11-30 ; R4 et R5 à faire.
 
 ## 1. Ce que veut le joueur
 
