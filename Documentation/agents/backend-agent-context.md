@@ -67,8 +67,8 @@ Java 21 · Spring Boot **4.1.1** · PostgreSQL + Flyway · jjwt · Jackson 3 · 
 - Un moteur de combat Pokémon côté backend.
 - Quotas, coûts ou délais de création de Pokémon (accès libre confirmé).
 - Scalabilité multi-instance (Redis, bus de messages).
-- Commits et pushs : Adrien gère git lui-même.
-- Afficher ou commiter le contenu du `.env`.
+- Commit ou push avant validation en jeu (voir la fiche du `CLAUDE.md`), et tout commit par un sous-agent.
+- Ouvrir, afficher ou commiter un `.env`.
 
 ## 7. Hiérarchie des sources en cas de contradiction
 
