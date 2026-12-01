@@ -663,7 +663,7 @@ plus : `400 ERROR_TOO_MANY_PLAYERS` (`details.max`).
 
 ## Prévu par le CAD, non implémenté
 
-`GET/PUT /players/{uuid}/team`, `POST /pokemon/import-showdown`, `GET /pokemon/{uuid}/export`, routes `/admin/*`.
+`GET/PUT /players/{uuid}/team`, `POST /pokemon/import-showdown`, `GET /pokemon/{uuid}/export`, et les routes `/admin/*` du CAD (celles d'aujourd'hui sont décrites plus haut).
 Raisons : décisions D-09 et D-20 ([`architecture/decisions.md`](../architecture/decisions.md)).
 
 ## Phantasmon Events

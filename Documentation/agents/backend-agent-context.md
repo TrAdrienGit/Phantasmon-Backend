@@ -22,7 +22,7 @@ Java 21 · Spring Boot **4.1.1** · PostgreSQL + Flyway · jjwt · Jackson 3 · 
    revérifiée en base avant toute modification, suppression, échange, sortie de Ghost ou action de combat.
 2. **Légalité imposée par le service**, pas seulement par des annotations : `PokemonLegalityService` à la création
    et à chaque `PATCH` avec `data` (IV ∈ [0, 31], EV ∈ [0, 252], total ≤ 510).
-3. **Idempotence** des `POST` sensibles (`/pokemon`, `/trades`, `/battles`) via `request_uuid` et `IdempotencyService`.
+3. **Idempotence** des `POST` sensibles (`/pokemon`, `/trades`, `/hub/anchors`) via `request_uuid` et `IdempotencyService`.
 4. **Erreurs structurées** : `throw new ApiException(status, "ERROR_…", details)`, jamais de texte libre. Tout
    nouveau code va dans [`reference/error-codes.md`](../reference/error-codes.md) et doit être traduit côté client.
 5. **Transactions atomiques** pour tout changement de propriétaire ou de place.

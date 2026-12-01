@@ -518,7 +518,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   musiques (touche N), qui utilise ceux de Showtime. Le pack de ressources devient « Cobblemon Battle Showtime Music »
   (`assets/cobblemon_battle_showtime/`), l'ancien `assets/phantasmon/` reste lu.
 - **Conséquences** : Phantasmon passe à 16 mixins (5 dans Showtime) ; la CI de Phantasmon récupère le dépôt `Cobblemon-Battle-Showtime`
-  avant de compiler ; plan complet et phases suivantes dans `Cobblemon-Battle-Showtime/Documentation/plan-decoupage.md`.
+  avant de compiler ; le plan du découpage, terminé, a été retiré de la documentation de Showtime (sa suite est dans `Cobblemon-Battle-Showtime/Documentation/roadmap.md`).
 
 ## D-38 — Hubs miroirs : terrain d'un serveur copié dans un monde solo (Phantasmon Events)
 

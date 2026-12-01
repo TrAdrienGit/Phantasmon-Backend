@@ -35,6 +35,9 @@ tags:
   - name: Combats
   - name: Administration
   - name: Hub
+  - name: Récompenses
+  - name: Replays
+  - name: Profils
 
 security:
   - bearerAuth: []
@@ -659,8 +662,22 @@ paths:
           $ref: "#/components/responses/Error"
 
   /admin/hubs:
+    get:
+      tags: [Administration]
+      summary: Tous les hubs, de tous les types, avec créateur et nombre d'ancres (admin)
+      responses:
+        "200":
+          description: Les hubs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HubOverview"
+        "403":
+          $ref: "#/components/responses/Error"
     post:
-      tags: [Admin]
+      tags: [Administration]
       summary: Crée un hub et son dossier de schematics (admin)
       requestBody:
         required: true
@@ -690,7 +707,7 @@ paths:
 
   /admin/hubs/{name}:
     delete:
-      tags: [Admin]
+      tags: [Administration]
       summary: Supprime un hub et ses Anchors ; archive son dossier (admin)
       parameters:
         - name: name
@@ -715,7 +732,7 @@ paths:
 
   /admin/hubs/{name}/reload:
     post:
-      tags: [Admin]
+      tags: [Administration]
       summary: Relit le dossier de schematics d'un hub (admin)
       parameters:
         - name: name
@@ -734,6 +751,637 @@ paths:
         "404":
           $ref: "#/components/responses/Error"
         "422":
+          $ref: "#/components/responses/Error"
+
+  /battles/formats:
+    get:
+      tags: [Combats]
+      summary: Formats de combat proposés (sélecteur du lobby, lignes d'équipe du PC)
+      responses:
+        "200":
+          description: Les formats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    name: { type: string }
+                    game_type: { type: string }
+                    column: { type: string }
+                    natdex: { type: boolean }
+                    champions: { type: boolean }
+                    random_team: { type: boolean }
+                    adjust_level: { type: integer, nullable: true }
+                    picked_team_size: { type: integer, nullable: true }
+                    max_team_size: { type: integer, nullable: true }
+
+  /battles/validate:
+    post:
+      tags: [Combats]
+      summary: Vérifie une ligne d'équipe du PC dans un format (mêmes codes que le lobby)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format_id, pokemon]
+              properties:
+                format_id: { type: string }
+                pokemon:
+                  type: array
+                  items: { type: string, format: uuid, nullable: true }
+      responses:
+        "200":
+          description: Une liste de problèmes par case, dans l'ordre (vide si la case est vide ou pas à l'appelant)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  issues:
+                    type: array
+                    items:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          code: { type: string }
+                          subject: { type: string, nullable: true }
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /admin/admins:
+    get:
+      tags: [Administration]
+      summary: Liste des admins, dans l'ordre du fichier admins.txt (admin)
+      responses:
+        "200":
+          description: La liste
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminList"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Administration]
+      summary: Ajoute un admin par son pseudo Minecraft (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player]
+              properties:
+                player: { type: string, pattern: "^[A-Za-z0-9_]{3,16}$" }
+      responses:
+        "200":
+          description: La nouvelle liste
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminList"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+
+  /admin/admins/{name}:
+    delete:
+      tags: [Administration]
+      summary: Retire un admin ; impossible de se retirer soi-même (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: La nouvelle liste
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminList"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /admin/hub/mute:
+    post:
+      tags: [Administration]
+      summary: Rend un joueur muet dans le chat des hubs (admin, TODO-31)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player, minutes]
+              properties:
+                player: { type: string }
+                minutes: { type: integer, minimum: 1, maximum: 525600 }
+      responses:
+        "200":
+          description: Muet jusqu'à `until`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  player: { type: string }
+                  until: { type: string, format: date-time }
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /admin/hub/unmute:
+    post:
+      tags: [Administration]
+      summary: Lève le silence d'un joueur (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player]
+              properties:
+                player: { type: string }
+      responses:
+        "200":
+          description: Fait
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  player: { type: string }
+                  was_muted: { type: boolean }
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /admin/hub/lock:
+    post:
+      tags: [Administration]
+      summary: Bascule le verrou du chat des hubs (seuls les admins écrivent) (admin)
+      responses:
+        "200":
+          description: Nouvel état
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  locked: { type: boolean }
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /hubs/overview:
+    get:
+      tags: [Hub]
+      summary: Hubs classiques pour le gestionnaire des hubs (tous les joueurs, sans créateur)
+      responses:
+        "200":
+          description: Les hubs `NORMAL`
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HubOverview"
+
+  /admin/hubs/{name}/anchors:
+    get:
+      tags: [Administration]
+      summary: Toutes les ancres d'un hub, tous serveurs confondus (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: De la plus ancienne à la plus récente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    uuid: { type: string, format: uuid }
+                    name: { type: string }
+                    owner_uuid: { type: string, format: uuid }
+                    owner_name: { type: string, nullable: true }
+                    server_fingerprint: { type: string }
+                    dimension: { type: string }
+                    x: { type: number }
+                    y: { type: number }
+                    z: { type: number }
+                    yaw: { type: number }
+                    role: { type: string }
+                    created_at: { type: string, format: date-time }
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /admin/hubs/{name}/rename:
+    post:
+      tags: [Administration]
+      summary: Renomme un hub et son dossier ; ancres et membres restent (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, pattern: "^[a-z0-9_]{2,32}$" }
+      responses:
+        "200":
+          description: Le hub renommé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubOverview"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /admin/hubs/{name}/schematic:
+    put:
+      tags: [Administration]
+      summary: Donne son schematic à un hub classique ; l'ancien fichier part dans replaced/ (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+        - name: file_name
+          in: query
+          required: true
+          schema: { type: string, description: "Nom du fichier, extension .schem ou .litematic" }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary, description: 16 Mio au plus }
+      responses:
+        "200":
+          description: Le hub relu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubOverview"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "413":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Administration]
+      summary: Retire la construction d'un hub (fichier rangé dans replaced/) (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Le hub, sans construction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubOverview"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /rewards/mine:
+    get:
+      tags: [Récompenses]
+      summary: Récompenses du joueur appelant (TODO-37)
+      responses:
+        "200":
+          description: Ses récompenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reward"
+
+  /admin/players/{name}/rewards:
+    get:
+      tags: [Récompenses]
+      summary: Récompenses d'un joueur (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Ses récompenses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  player_uuid: { type: string, format: uuid }
+                  player_name: { type: string }
+                  rewards:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Reward"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Récompenses]
+      summary: Donne une récompense à un joueur (admin)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, value]
+              properties:
+                kind: { type: string, enum: [FILTER, AURA, SCALE, INTRO, AMBIANCE, FIELD] }
+                value: { type: string }
+                species: { type: string, nullable: true, description: "Absente : toutes les espèces ; refusée pour INTRO, AMBIANCE et FIELD" }
+                note: { type: string, nullable: true }
+      responses:
+        "201":
+          description: La récompense donnée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reward"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+
+  /admin/rewards/{uuid}:
+    delete:
+      tags: [Récompenses]
+      summary: Retire une récompense ; les Pokémon qui la portent la gardent (admin)
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Retirée
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /replays:
+    post:
+      tags: [Replays]
+      summary: Envoie l'enregistrement d'un combat terminé (hôte seulement) ; une entrée OWN pour chaque joueur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [battle_uuid, teams, turns, duration_ms, data]
+              properties:
+                battle_uuid: { type: string, format: uuid }
+                format: { type: string, nullable: true }
+                scene: { type: string, nullable: true }
+                teams: { type: object }
+                turns: { type: integer }
+                duration_ms: { type: integer, format: int64 }
+                versions: { type: object, nullable: true }
+                data: { type: string, format: byte, description: "Base64 du fichier .phr gzip, 4 Mio au plus" }
+      responses:
+        "201":
+          description: L'entrée de l'appelant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReplayEntry"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "413":
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Replays]
+      summary: Une liste de replays de l'appelant, du plus récent au plus ancien
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema: { type: string, enum: [OWN, SHARED] }
+      responses:
+        "200":
+          description: La liste
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kind: { type: string }
+                  limit: { type: integer }
+                  favourite_limit: { type: integer }
+                  entries:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReplayEntry"
+
+  /replays/{uuid}/data:
+    get:
+      tags: [Replays]
+      summary: Le fichier d'un replay présent dans une liste de l'appelant
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Le fichier .phr gzip
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /replay-entries/{uuid}:
+    patch:
+      tags: [Replays]
+      summary: Favori, titre (40 caractères au plus, vide = aucun) ou vu
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                favourite: { type: boolean }
+                title: { type: string, maxLength: 40 }
+                seen: { type: boolean }
+      responses:
+        "200":
+          description: L'entrée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReplayEntry"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Replays]
+      summary: Retire l'entrée de sa liste ; le replay est effacé quand plus personne ne l'a
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Retirée
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /replay-entries/{uuid}/share:
+    post:
+      tags: [Replays]
+      summary: Partage un replay à un joueur (20 envois par 24 h)
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player_name]
+              properties:
+                player_name: { type: string }
+      responses:
+        "200":
+          description: Partagé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recipient_name: { type: string }
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+
+  /trainer-profile:
+    post:
+      tags: [Profils]
+      summary: Remplace le profil d'animation du dresseur appelant (moment → animation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrainerProfile"
+      responses:
+        "200":
+          description: Le profil retenu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainerProfile"
+
+  /trainer-profiles:
+    get:
+      tags: [Profils]
+      summary: Profils d'animation de plusieurs joueurs (64 au plus) ; les joueurs sans profil sont absents
+      parameters:
+        - name: players
+          in: query
+          required: true
+          schema: { type: string, description: "UUID séparés par des virgules" }
+      responses:
+        "200":
+          description: Profil par UUID
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: "#/components/schemas/TrainerProfile"
+        "400":
           $ref: "#/components/responses/Error"
 
 components:
@@ -965,3 +1613,68 @@ components:
           nullable: true
         created_at: { type: string, format: date-time }
         finished_at: { type: string, format: date-time, nullable: true }
+
+    AdminList:
+      type: object
+      properties:
+        admins:
+          type: array
+          items: { type: string }
+
+    HubOverview:
+      type: object
+      description: Un hub vu par le gestionnaire des hubs (champs propres au type d'un add-on en plus)
+      properties:
+        name: { type: string }
+        kind: { type: string, example: NORMAL }
+        size:
+          $ref: "#/components/schemas/HubSize"
+        schematic: { type: object, nullable: true }
+        available: { type: boolean, description: "false : hub caché aux joueurs (add-on absent, D-41)" }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, format: uuid, nullable: true }
+        created_by_name: { type: string, nullable: true }
+        anchors: { type: integer }
+        online: { type: integer }
+
+    Reward:
+      type: object
+      properties:
+        uuid: { type: string, format: uuid }
+        kind: { type: string, enum: [FILTER, AURA, SCALE, INTRO, AMBIANCE, FIELD] }
+        value: { type: string }
+        species: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        granted_at: { type: string, format: date-time }
+
+    ReplayEntry:
+      type: object
+      properties:
+        entry_uuid: { type: string, format: uuid }
+        replay_uuid: { type: string, format: uuid }
+        kind: { type: string, enum: [OWN, SHARED] }
+        favourite: { type: boolean }
+        title: { type: string, nullable: true }
+        seen: { type: boolean }
+        added_at: { type: string, format: date-time }
+        shared_by_name: { type: string, nullable: true }
+        player_a_uuid: { type: string, format: uuid }
+        player_a_name: { type: string }
+        player_b_uuid: { type: string, format: uuid }
+        player_b_name: { type: string }
+        winner_uuid: { type: string, format: uuid, nullable: true }
+        result_reason: { type: string, nullable: true }
+        interrupted: { type: boolean }
+        format: { type: string, nullable: true }
+        scene: { type: string, nullable: true }
+        teams: { type: object }
+        turns: { type: integer }
+        duration_ms: { type: integer, format: int64 }
+        played_at: { type: string, format: date-time }
+        versions: { type: object, nullable: true }
+        size_bytes: { type: integer }
+
+    TrainerProfile:
+      type: object
+      description: "Moment (guard, send_out, recall, attack, victory, defeat) → animation <moment>_<style>"
+      additionalProperties: { type: string }

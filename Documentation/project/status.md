@@ -3,7 +3,7 @@
 > **Document miroir** : identique dans `Phantasmon-Backend/Documentation/project/` et
 > `Phantasmon-Client/Documentation/project/`. Toute modification doit être reportée dans les deux.
 >
-> **État au 2026-11-25.** À mettre à jour à chaque fin de phase, fonctionnalité livrée ou limite découverte.
+> **État au 2026-12-01.** À mettre à jour à chaque fin de phase, fonctionnalité livrée ou limite découverte.
 
 ## 1. Avancement par phase
 
@@ -72,6 +72,21 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
   plus d'autre téracristallisation pour l'équipe, contrôle dans le lobby. Backend redéployé avec ce contrôle le
   2026-11-25.
 
+**Du 2026-11-25 au 2026-12-01.**
+
+- Nouvelles Méga-Évolutions de Légendes Z-A et de Champions dans les combats Ghost (D-42), validées en jeu le
+  2026-11-27. IA Reborn des PNJ avec ses réglages (équipe ouverte, lead automatique, terrains Reborn), validée le
+  2026-11-27.
+- Formats Champions et combats en double (choix VGC de 4 sur 6), combats aléatoires ; le double reste à tester en
+  jeu.
+- Lobby de combat refait (fenêtres de choix avec aperçus, badges de ligue en attendant l'API de Leagueway, détail du
+  lead) ; rangées d'équipe du PC nommées et vérifiées contre leur format (2026-11-28).
+- **Replays de combats** (R1 à R5) : enregistrement des combats Ghost, menu Replays sur **K** (listes, partage,
+  favoris), lecteur en jeu avec barre de tours, vitesses et sauts ; tout validé en jeu le 2026-12-01
+  ([cahier des charges](../specifications/replays-cahier-des-charges.md)).
+- Le backend des replays est sur la branche `migration-oracle` du dépôt Backend (avec les scripts de migration
+  vers Oracle Cloud), pas encore fusionnée dans `main`.
+
 | Étape Network | Périmètre | Statut |
 |---|---|---|
 | N0 | Cahier des charges, décisions D-27 à D-29 | ✅ Validé (2026-10-07) |
@@ -107,6 +122,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 | Gestionnaire des hubs | Joueurs : hubs (taille, construction, date, ancres), leurs ancres, pose avec aperçu (verte / rouge, boutons [Accepter] / [Annuler] du chat), suppression. Admins : en plus renommer, envoyer, copier depuis la zone en jeu ou retirer le schematic, relire, supprimer, créer, toutes les ancres de tous les serveurs ; onglets ajoutables par les add-ons. Remplace les commandes de gestion des hubs et des ancres | Touche **H** |
 | API pour add-ons | `PhantasmonApi` : session, requêtes au backend, messages WebSocket, équipe Cobblemon, roues d'interaction sur d'autres entités, combat contre un PNJ, onglets du gestionnaire des hubs | Utilisée par Phantasmon Events |
 | Apparences et récompenses | Filtres, coques lumineuses, auras, taille, intros et ambiances réservées, donnés par un admin (TODO-37) | Page Récompenses du menu |
+| Replays | Chaque combat Ghost enregistré pour ses deux joueurs, liste des récents et favoris, partage à un joueur, lecture en jeu (pause, action ou tour précédent et suivant, ×1, ×2, ×5) | Touche **K** |
 | Langues | Français et anglais | Langue du jeu |
 
 ## 3. Non implémenté (prévu par le CAD)
@@ -132,7 +148,7 @@ Suivis dans [`known-issues.md`](known-issues.md) (identifiants `BUG-n`, `TODO-n`
 
 | | Backend | Client |
 |---|---|---|
-| Tests automatisés | 231 tests (JUnit 5 + Testcontainers, 2026-11-25) ; module Events : 517 (avec le jeu de trahison) | 77 tests (logique pure) |
-| Migrations Flyway | V1 à V27 (V18-V19 et V22-V24 passés dans le module Events, qui a ses propres V1 à V14, D-41) | — |
-| Mixins | — | 24 (dont 1 accesseur, 3 pour Battle Extras et 3 pour les apparences) ; ceux de la mise en scène sont dans Cobblemon Battle Showtime (D-37) |
-| Langues | — | `fr_fr`, `en_us` (596 clés) |
+| Tests automatisés 254 méthodes de test (JUnit 5 + Testcontainers, 2026-12-01) ; module Events : 519 (avec le jeu de trahison) | 82 méthodes de test (logique pure) |
+| Migrations Flyway | V1 à V28 (V18-V19 et V22-V24 passés dans le module Events, qui a ses propres V1 à V14, D-41) | — |
+| Mixins | — | 25 (dont 1 accesseur, 3 pour Battle Extras et 3 pour les apparences) ; ceux de la mise en scène sont dans Cobblemon Battle Showtime (D-37) |
+| Langues | — | `fr_fr`, `en_us` (760 clés) |
