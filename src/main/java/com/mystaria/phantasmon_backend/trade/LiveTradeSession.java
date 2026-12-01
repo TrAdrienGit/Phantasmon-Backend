@@ -4,7 +4,7 @@ import java.util.UUID;
 
 /**
  * In-memory state of one live trade between two players, both on the trade
- * screen at once (Adrien 2026-10-02). Deliberately not persisted — like
+ * screen at once (2026-10-02). Deliberately not persisted — like
  * {@code PlayerPresence}, a negotiation in progress has no meaning once the
  * backend restarts; only the final, completed swap is written to
  * {@code trades}. Not thread-safe on its own: every access goes through

@@ -3,7 +3,7 @@
 ## 3.1 Client et serveur
 
 Un **serveur** est un programme qui écoute sur un **port** (8080 pour le backend) et attend des connexions. Un
-**client** s'y connecte avec une adresse (`http://100.116.43.32:8080`) : protocole, machine, port. Le mod
+**client** s'y connecte avec une adresse (`http://192.0.2.10:8080`) : protocole, machine, port. Le mod
 Minecraft est le client ; le backend est le serveur.
 
 ## 3.2 Une requête et une réponse HTTP
@@ -12,7 +12,7 @@ HTTP est un échange de **texte** : le client envoie une requête, le serveur re
 
 ```http
 POST /pokemon HTTP/1.1
-Host: 100.116.43.32:8080
+Host: 192.0.2.10:8080
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
 Content-Type: application/json
 

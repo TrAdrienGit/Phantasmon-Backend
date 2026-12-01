@@ -22,7 +22,7 @@ import com.mystaria.phantasmon_backend.player.PlayerService;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Rewards (TODO-37, Adrien 2026-11-11): looks are won (events, tournaments, the league) or given by an admin, never
+ * Rewards (TODO-37, 2026-11-11): looks are won (events, tournaments, the league) or given by an admin, never
  * picked freely. A player's collection says which filters and auras they may put on their Pokémon, and whether they
  * may resize them — on all their Pokémon or one species. A Pokémon's look lives in its data, {@code look}:
  * {@code {filter, aura, scale (50-200, 100 = none), sealed}}; {@link #checkLook} keeps a player within their

@@ -3,7 +3,7 @@
 > TODO-15. Lecture du code des deux dépôts (backend : authentification, contrôleurs REST, WebSocket, services
 > d'échange et de combat ; client : authentification, relais de combat, configuration). Aucune correction faite
 > pendant l'audit ; corrections du même jour signalées sous chaque point. Chaque point est suivi dans [`known-issues.md`](known-issues.md) (`SEC-n`) en attendant la
-> décision d'Adrien. Document identique dans les deux dépôts.
+> décision. Document identique dans les deux dépôts.
 >
 > Non couvert : analyse automatique des dépendances (CVE), tests d'intrusion réels, machine serveur (SSH
 > injoignable).
@@ -92,7 +92,7 @@
 
 ### SEC-6 — Coordonnées des joueurs exposées (moyenne, conception)
 
-> **Décision d'Adrien (2026-10-04) : limite assumée et documentée (option 3) — décision D-21, limite connue LIM-9. À revoir avant toute ouverture à des serveurs publics.**
+> **Décision (2026-10-04) : limite assumée et documentée (option 3) — décision D-21, limite connue LIM-9. À revoir avant toute ouverture à des serveurs publics.**
 
 - **Constat** : l'empreinte d'un serveur est le SHA-256 de son adresse, calculable par n'importe qui. Un joueur
   authentifié peut rejoindre le groupe de n'importe quel serveur et recevoir chaque seconde la position de tous

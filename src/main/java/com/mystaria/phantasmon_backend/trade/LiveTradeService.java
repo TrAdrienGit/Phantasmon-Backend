@@ -24,7 +24,7 @@ import com.mystaria.phantasmon_backend.websocket.WsMessage;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Live trade sessions behind the graphical trade screen (Adrien 2026-10-02):
+ * Live trade sessions behind the graphical trade screen (2026-10-02):
  * invitation, then both players see each other's active team, pick their
  * offer and flag themselves ready; once both are ready the swap is executed
  * atomically by {@link TradeService#completeLiveTrade}. Everything travels

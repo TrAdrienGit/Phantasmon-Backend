@@ -11,7 +11,7 @@ import java.util.Set;
 import static com.mystaria.phantasmon_backend.battle.format.ShowdownData.toId;
 
 /**
- * The battle formats offered in the lobby (TODO-24, Adrien 2026-10-06): "Libre" (no rule, the default) plus 19
+ * The battle formats offered in the lobby (TODO-24, 2026-10-06): "Libre" (no rule, the default) plus 19
  * Smogon singles formats, National Dex first. Each one's rules and bans are resolved from Showdown's own definitions
  * ({@link ShowdownData}), the way Showdown's rule table does: composite rules expand, a parent format named in a
  * ruleset is inherited, {@code !Rule} removes a rule, {@code +X} / {@code -X} unban / ban, {@code Rule = n} sets a

@@ -24,7 +24,7 @@ import com.mystaria.phantasmon_backend.player.PlayerService;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Who is an admin (TODO-25, Adrien 2026-10-06): like a Minecraft server's ops, a plain text file next to the backend
+ * Who is an admin (TODO-25, 2026-10-06): like a Minecraft server's ops, a plain text file next to the backend
  * ({@code phantasmon.admin.file}, default {@code admins.txt}) with one Minecraft name per line, case-insensitive,
  * {@code #} for comments. Read again whenever it changes — no restart needed. A player is matched by the name of
  * their last login. Missing file: no admin (a commented template is written).

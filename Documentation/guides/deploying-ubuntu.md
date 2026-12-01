@@ -1,7 +1,10 @@
 # Déployer le backend sur Ubuntu
 
-Le backend tourne sur le serveur Ubuntu `server-linux` (nœud Tailscale `100.101.1.79`), publié en HTTPS par
-**Tailscale Funnel** : **https://server-linux.tail192969.ts.net**. Mis en place le 2026-10-19.
+Le backend tourne sur le serveur Ubuntu `server-linux` (nœud Tailscale `192.0.2.20`), publié en HTTPS par
+**Tailscale Funnel** : **https://server-linux.example.ts.net**. Mis en place le 2026-10-19.
+
+> Les adresses de ce guide sont des exemples. La cible réelle se règle dans le `.env` du dépôt
+> (`PHANTASMON_DEPLOY_HOST=utilisateur@hôte`) ; une variable d'environnement du même nom l'emporte.
 
 ## 1. Ce qui est installé
 
@@ -41,7 +44,8 @@ bash scripts/deploy-ubuntu.sh --migrate-db
 ```
 
 Idem, mais **remplace la base du serveur** par un dump frais de la base locale (`scripts/backup-database.ps1`) ;
-demande confirmation (`--yes` pour ne pas la demander). Autre cible : variable `PHANTASMON_DEPLOY_HOST`.
+demande confirmation (`--yes` pour ne pas la demander). Cible : `PHANTASMON_DEPLOY_HOST`
+(environnement, sinon `.env`).
 
 Le premier déploiement a utilisé `--migrate-db` : joueurs, Pokémon, Anchors et hubs de la machine de dev ont été
 repris tels quels.
@@ -50,13 +54,13 @@ repris tels quels.
 
 | Besoin | Commande |
 |---|---|
-| Logs en direct | `ssh root@100.101.1.79 journalctl -u phantasmon-backend -f` (aussi `/opt/phantasmon/log/`) |
-| État | `ssh root@100.101.1.79 systemctl status phantasmon-backend` |
-| Redémarrer | `ssh root@100.101.1.79 systemctl restart phantasmon-backend` (ou `/phantasmon admin reboot`) |
-| Santé publique | `curl https://server-linux.tail192969.ts.net/health` |
+| Logs en direct | `ssh root@192.0.2.20 journalctl -u phantasmon-backend -f` (aussi `/opt/phantasmon/log/`) |
+| État | `ssh root@192.0.2.20 systemctl status phantasmon-backend` |
+| Redémarrer | `ssh root@192.0.2.20 systemctl restart phantasmon-backend` (ou `/phantasmon admin reboot`) |
+| Santé publique | `curl https://server-linux.example.ts.net/health` |
 | Nouveau schematic de hub | le déposer dans `/opt/phantasmon/hub_schematics/hub_<nom>/` (propriétaire `phantasmon`) puis `/phantasmon admin hub reload <nom>` |
 | Admins | `/opt/phantasmon/admins.txt` (relu à chaud) |
-| Sauvegarde maintenant | `ssh root@100.101.1.79 systemctl start phantasmon-backup` ; prochaine : `systemctl list-timers phantasmon-backup.timer` |
+| Sauvegarde maintenant | `ssh root@192.0.2.20 systemctl start phantasmon-backup` ; prochaine : `systemctl list-timers phantasmon-backup.timer` |
 | Restaurer un dump | `systemctl stop phantasmon-backend`, puis `sudo -u postgres dropdb db_phantasmon && sudo -u postgres createdb -O <BDD_USER> db_phantasmon && sudo -u postgres pg_restore --no-owner --role=<BDD_USER> -d db_phantasmon < <dump>`, puis `systemctl start phantasmon-backend` |
 
 ## 4. Clients
@@ -64,7 +68,7 @@ repris tels quels.
 Chaque joueur met l'adresse publique dans `config/phantasmon.json` de son instance :
 
 ```json
-{ "backend_url": "https://server-linux.tail192969.ts.net" }
+{ "backend_url": "https://server-linux.example.ts.net" }
 ```
 
 ## 5. Points d'attention

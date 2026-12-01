@@ -194,7 +194,7 @@ public class LiveBattleService {
 		/** Who picked {@link #intro} (null: none picked, or imposed): a reserved intro features its owner (TODO-37). */
 		UUID introBy;
 		/**
-		 * An event NPC's lobby (Adrien 2026-11-03): the NPC is the invitee side — always ready, its team and format
+		 * An event NPC's lobby (2026-11-03): the NPC is the invitee side — always ready, its team and format
 		 * fixed by the admin; only the player sees the lobby.
 		 */
 		NpcOpponent npc;
@@ -236,7 +236,7 @@ public class LiveBattleService {
 	// The hook itself is an add-on extension point: com.mystaria.phantasmon_backend.addon.TournamentHook.
 
 	/**
-	 * Paired players (Adrien 2026-10-30): one paired in a tournament round battles only their opponent until their
+	 * Paired players (2026-10-30): one paired in a tournament round battles only their opponent until their
 	 * match is decided. Null if the battle between them is allowed, else the error code.
 	 */
 	private String tournamentRefusal(UUID inviterUuid, UUID targetUuid) {
@@ -913,7 +913,7 @@ public class LiveBattleService {
 	// ---- Admin solo battle ----
 
 	/**
-	 * {@code BattleSoloStart} (admin, Adrien 2026-10-07): a live battle against a mirror of the admin's own Ghost team,
+	 * {@code BattleSoloStart} (admin, 2026-10-07): a live battle against a mirror of the admin's own Ghost team,
 	 * played by Cobblemon's AI on the admin's client (the host). No lobby, the "Libre" format, never stored
 	 * ({@code battle_sessions} forbids a player against themself) — but a live battle all the same, so spectators can
 	 * watch it: a way to test spectating, battle visuals and set pieces alone.
@@ -952,9 +952,9 @@ public class LiveBattleService {
 	}
 
 	/**
-	 * {@code BattleNpcStart} (Phantasmon Events, Adrien 2026-11-02): a player challenges an event's trainer NPC with
-	 * their Ghost team or Cobblemon party ({@code team}, {@code party}, as for an invitation). A lobby opens (Adrien
-	 * 2026-11-03), as against a player: the NPC's team shown, the player picks team, lead, ambiance, music, timer; the
+	 * {@code BattleNpcStart} (Phantasmon Events, 2026-11-02): a player challenges an event's trainer NPC with
+	 * their Ghost team or Cobblemon party ({@code team}, {@code party}, as for an invitation). A lobby opens
+	 * (2026-11-03), as against a player: the NPC's team shown, the player picks team, lead, ambiance, music, timer; the
 	 * NPC is ready from the start, its format fixed. One lobby or battle at a time per NPC.
 	 */
 	public synchronized void startNpc(UUID playerUuid, UUID npcUuid, Map<String, Object> message) {
@@ -972,7 +972,7 @@ public class LiveBattleService {
 			sendError(playerUuid, "ERROR_NPC_EMPTY_TEAM");
 			return;
 		}
-		// One at a time (Adrien 2026-11-03): the NPC is already battling someone, or in someone's lobby.
+		// One at a time (2026-11-03): the NPC is already battling someone, or in someone's lobby.
 		for (LiveBattle other : battlesByPlayer.values()) {
 			if (npc.uuid().equals(other.aiOpponent)) {
 				sendError(playerUuid, "ERROR_NPC_BUSY");
@@ -1200,7 +1200,7 @@ public class LiveBattleService {
 	}
 
 	/**
-	 * Like Cobblemon, where everyone around sees the Pokémon of a battle (Adrien 2026-10-07): the players of either
+	 * Like Cobblemon, where everyone around sees the Pokémon of a battle (2026-10-07): the players of either
 	 * player's server group ({@code server_fingerprint + dimension}) and, when either player is in a hub, every member
 	 * of that hub see the field — the Pokémon, send-outs, recalls, move animations, gimmicks — without the battle
 	 * screen. Neither player nor a spectator is a viewer. Newcomers are announced to the host
@@ -1228,7 +1228,7 @@ public class LiveBattleService {
 			if (battle.viewers.add(viewer)) {
 				sessionRegistry.send(battle.hostUuid, WsMessage.of("BattleFieldViewerJoined",
 						Map.of("battle_uuid", battle.uuid, "viewer_uuid", viewer)));
-				// Its ambiance, restricted to its field for those who only see it (Adrien 2026-11-02); "" = their own.
+				// Its ambiance, restricted to its field for those who only see it (2026-11-02); "" = their own.
 				sessionRegistry.send(viewer, WsMessage.of("BattleFieldAmbiance",
 						Map.of("battle_uuid", battle.uuid, "ambiance", battle.ambiance)));
 			}

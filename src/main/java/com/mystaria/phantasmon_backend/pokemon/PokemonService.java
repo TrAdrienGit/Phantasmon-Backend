@@ -134,7 +134,7 @@ public class PokemonService {
 	 * slot — PC and team are mutually exclusive storage (CAD Partie 1 §12/§17),
 	 * so either move always clears whichever kind of location the Pokémon
 	 * doesn't end up in. Uniform drag&drop semantics across every combination
-	 * (PC→PC, PC→team, team→PC, team→team — Adrien 2026-09-27): an empty
+	 * (PC→PC, PC→team, team→PC, team→team — 2026-09-27): an empty
 	 * destination is a plain move; an occupied destination **swaps** the two
 	 * Pokémon's locations, regardless of whether either side is currently in
 	 * the PC or the team. There is no automatic first-free-slot fallback here
@@ -245,7 +245,7 @@ public class PokemonService {
 
 	/**
 	 * Swaps two team members between their owners, each one taking the exact
-	 * team slot the other leaves (live trade screen, Adrien 2026-10-02 — like a
+	 * team slot the other leaves (live trade screen, 2026-10-02 — like a
 	 * Cobblemon party trade, so it can never fail on a full PC the way
 	 * {@link #transferOwnership} can). Both must currently be in a team;
 	 * ownership/team checks are the caller's job. Same "vacate, flush, then
