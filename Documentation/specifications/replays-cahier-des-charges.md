@@ -5,7 +5,7 @@
 >
 > **Statut** : décisions validées le 2026-11-29 (toutes les propositions retenues, section 9). R1 (enregistrement et
 > stockage) codé et vérifié en jeu le 2026-11-29 ; R2 (menu Replays, touche K) validé en jeu le 2026-11-30 ;
-> R3 (lecteur de base) validé en jeu le 2026-11-30 ; R4 (contrôles, terrain aplani, équipes Battle Extras, barre au style du PC) validé en jeu le 2026-11-30 ; R5 (finitions) codé le 2026-11-30, sans test en jeu (sur demande).
+> R3 (lecteur de base) validé en jeu le 2026-11-30 ; R4 (contrôles, terrain aplani, équipes Battle Extras, barre au style du PC) validé en jeu le 2026-11-30 ; R5 (finitions) validé en jeu le 2026-12-01. Fonctionnalité terminée.
 
 ## 1. Ce que veut le joueur
 
@@ -80,7 +80,9 @@ Conséquences :
   `end`.
 
 **Taille estimée** : quelques dizaines à quelques centaines de Ko par combat une fois compressé, points de reprise
-compris. Elle sera mesurée sur de vrais combats avant de fixer les plafonds.
+compris. Mesurée le 2026-12-01 dans les journaux du serveur : 2,2 Ko pour 5 tours, soit environ 450 octets par
+tour (25 Ko pour un long combat de 50 tours). Les plafonds restent : 4 Mo par replay, 20 récents et 50 favoris par
+catégorie.
 
 **Combat abandonné** (déconnexion, forfait) : il est enregistré jusqu'à l'abandon et marqué « interrompu ».
 
@@ -217,7 +219,7 @@ Nouvelles erreurs : `ERROR_REPLAY_NOT_FOUND`, `ERROR_REPLAY_PLAYER_UNKNOWN` (pse
 4. **R4, contrôles** : pause, précédent et suivant par action, saut de tour, vitesses ×2 et ×5 (avec le facteur de
    vitesse de Showtime).
 5. **R5, finitions** : animations, avertissement de version, envoi différé, mesure de la taille réelle.
-   - **Codé le 2026-11-30** :
+   - **Codé le 2026-11-30, validé en jeu le 2026-12-01** :
      - la barre se range après 3 s sans mouvement de la souris (glisse vers le bas), reste en pause et à la fin ;
      - Échap quitte le replay ;
      - musique de victoire à la fin (de défaite pour le joueur qui a perdu), musique de combat en revenant en arrière ;
@@ -227,7 +229,7 @@ Nouvelles erreurs : `ERROR_REPLAY_NOT_FOUND`, `ERROR_REPLAY_PLAYER_UNKNOWN` (pse
      - la taille de chaque replay dans le détail, pour mesurer les vrais combats.
    - Déjà là depuis R1-R2 : l'envoi différé (`replays/pending/`, retenté à la connexion, 7 jours au plus) et
      l'animation du bouton Lancer (reflet qui balaye).
-   - Reste : relever les tailles réelles dans le menu sur quelques combats, puis fixer les plafonds.
+   - Taille mesurée le 2026-12-01 (section 4) : les plafonds actuels suffisent largement.
 
 ## 9. Décisions
 
