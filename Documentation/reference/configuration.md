@@ -68,7 +68,7 @@ vérifie toutes les 60 s avec une marge de 30 s) pour voir le refresh automatiqu
 
 | Fichier | Suivi par git | Rôle |
 |---|---|---|
-| `.env.template` | oui | Modèle des variables, sans valeurs secrètes |
+| `.env.template` | oui | Modèle des variables, sans aucune valeur : celles qui ont un défaut (§1) sont commentées |
 | `.env` | **non** | Valeurs locales, chargé par `DotenvEnvironmentPostProcessor` si présent dans le répertoire de lancement |
 | `docker-compose.yml` | oui | PostgreSQL 18 en conteneur, lit le même `.env` |
 | `src/main/resources/application.properties` | oui | Propriétés ci-dessus |

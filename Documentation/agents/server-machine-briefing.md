@@ -6,7 +6,7 @@
 
 ## 1. Le projet en bref
 
-Phantasmon compte deux dépôts GitHub d'Adrien :
+Phantasmon compte deux dépôts GitHub de Gwen :
 
 - **`Phantasmon-Client`** : mod Fabric **client uniquement** (Minecraft 1.21.1 + Cobblemon 1.8.1, Java). Aucun code
   Phantasmon ne tourne sur un serveur Minecraft ; un joueur sans le mod ne voit rien.
@@ -21,7 +21,7 @@ Documentation : `Phantasmon-Backend/Documentation/README.md` et `Phantasmon-Clie
 
 ## 2. Règles non négociables
 
-1. **Ne jamais commiter ni pousser** sans demande explicite d'Adrien. Un `git pull` pour déployer est normal.
+1. **Ne jamais commiter ni pousser** sans demande explicite de Gwen. Un `git pull` pour déployer est normal.
 2. **Ne jamais afficher ni commiter le `.env`** ou une variable secrète (`JWT_SECRET`, `BDD_PASSWORD`).
 3. Le backend s'exécute avec **Java 21** (le JDK 25 ne sert qu'à compiler le mod client).
 4. Schéma : migrations Flyway uniquement, jamais `ddl-auto: update`, jamais modifier une migration appliquée.
@@ -30,7 +30,7 @@ Documentation : `Phantasmon-Backend/Documentation/README.md` et `Phantasmon-Clie
 
 ## 3. Cette machine
 
-Ancien PC portable réinstallé, **Windows 10** (choix d'Adrien), i7-10750H, 16 Go de RAM. Utilisateur Windows `Gwen`.
+Ancien PC portable réinstallé, **Windows 10** (choix de Gwen), i7-10750H, 16 Go de RAM. Utilisateur Windows `Gwen`.
 Joignable par Tailscale (`100.106.248.73`) et par SSH via l'alias `production-server` depuis la machine de dev.
 
 Double rôle prévu :
@@ -53,11 +53,11 @@ Double rôle prévu :
 ## 5. Missions possibles
 
 - Rétablir l'accès SSH depuis la machine de dev (service `sshd`, pare-feu, Tailscale).
-- Faire tourner le backend **en production** sur cette machine si Adrien le décide : suivre
+- Faire tourner le backend **en production** sur cette machine si Gwen le décide : suivre
   [`guides/deployment.md`](../guides/deployment.md) (jar packagé, variables d'environnement système, service
   NSSM, PostgreSQL limité à `localhost`, pare-feu minimal). Les clients devront alors viser la nouvelle
   URL (`backend_url` dans `config/phantasmon.json` de chaque instance, sans recompilation).
 - Mettre en place les sauvegardes PostgreSQL (même guide, §3).
 
 Ne pas trancher seul l'hébergement définitif ni la méthode de déploiement automatisé : présenter les options à
-Adrien.
+Gwen.
