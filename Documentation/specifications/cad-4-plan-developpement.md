@@ -159,7 +159,7 @@ Chaque phase liste : objectif, livrables, definition of done (DoD).
 
 > **Note d'implémentation (2026-10-03)** : cœur terminé et validé à deux comptes le 2026-10-03 (hôte sur serveur intégré et hôte client pur, animations d'attaque comprises). Alternance de l'hôte implémentée.
 >
-> **Note (2026-10-06)** : phase close par Adrien, après les ajouts validés en jeu (lobby, formats, intros, caméra, musique, Méga / Z / Téra, administration).
+> **Note (2026-10-06)** : phase close, après les ajouts validés en jeu (lobby, formats, intros, caméra, musique, Méga / Z / Téra, administration).
 
 **Objectif** : la phase la plus complexe, volontairement en dernier — tout le reste du système doit déjà être stable.
 

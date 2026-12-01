@@ -38,7 +38,7 @@ import lombok.extern.slf4j.Slf4j;
  * of exactly the hub's size in it and reload the hub. A hub with an empty folder works without any build.
  *
  * <p>Checked at startup: a hub folder holding several schematics, an unreadable one or one of the wrong size stops
- * the backend (Adrien's rule); a reload with such a folder is refused and keeps the previous build. The backend never
+ * the backend (a design rule); a reload with such a folder is refused and keeps the previous build. The backend never
  * reads the blocks: it serves the file as is, with its SHA-256 so clients cache it. Every change (hub created,
  * deleted, reloaded) is announced to every connected client ({@code HubCatalogChanged}).
  */
@@ -291,7 +291,7 @@ public class HubCatalogService {
 
 	/**
 	 * The hub manager as players see it (2026-11-10): Phantasmon's classic hubs only (an add-on's hubs and their
-	 * anchors are the admins' business, Adrien), with the same details as the admins' list except who created them
+	 * anchors are the admins' business), with the same details as the admins' list except who created them
 	 * ({@code created_by}, {@code created_by_name}: always null).
 	 */
 	@Transactional(readOnly = true)
@@ -393,7 +393,7 @@ public class HubCatalogService {
 	private static final Pattern FILE_NAME = Pattern.compile("[A-Za-z0-9 _.()-]{1,100}\\.(schem|litematic)", Pattern.CASE_INSENSITIVE);
 
 	/**
-	 * An admin gives a classic hub its build from the hub manager (Adrien 2026-11-10): the file is checked like the
+	 * An admin gives a classic hub its build from the hub manager (2026-11-10): the file is checked like the
 	 * startup does (readable, the hub's size) before anything changes; then the folder's previous schematic is moved to
 	 * {@code hub_<name>/replaced/} and the new one takes its place. Refused: nothing changes.
 	 */

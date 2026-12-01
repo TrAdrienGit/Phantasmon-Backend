@@ -239,7 +239,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   `GhostEntityMove`).
 - **Options écartées** : n'envoyer la position qu'aux membres qui se déclarent proches (les positions viennent des
   clients, donc contournable) ; arrondir les positions (Ghost moins bien placé).
-- **Décision (Adrien)** : limite **assumée et documentée** (LIM-9). Phantasmon vise des serveurs entre joueurs de
+- **Décision** : limite **assumée et documentée** (LIM-9). Phantasmon vise des serveurs entre joueurs de
   confiance ; un joueur qui ne veut pas être localisable ne sort pas de Ghost.
 - **Conséquences** : à revoir avant toute ouverture à des serveurs publics.
 
@@ -250,7 +250,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   combats côté serveur) ne peut pas entrer dans un combat Ghost.
 - **Options écartées** : Ghost contre Pokémon sauvage réel (impossible sans mod serveur, exclu par la Partie 3) ;
   entraînement solo seul.
-- **Décision (Adrien)** : en combat en direct, chaque joueur choisit ses Ghost **ou une copie** de sa vraie équipe
+- **Décision** : en combat en direct, chaque joueur choisit ses Ghost **ou une copie** de sa vraie équipe
   Cobblemon, lue sur son client. Le combat se joue sur des copies jetables : aucune XP, aucun dégât gardé, rien n'est
   écrit côté serveur — la Partie 3 reste respectée. Même protocole, même moteur, même hôte.
 - **Conséquences** : la copie est validée comme un Ghost (bornes, légalité) mais vient du client : un client modifié
@@ -258,12 +258,12 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-23 — Lobby de combat (aperçu d'équipe, lead caché) avant chaque combat en direct
 
-- **Contexte** : demande d'Adrien (2026-10-04), reprise du « Team Preview » de Showdown. Jusque-là, accepter une
+- **Contexte** : demande du 2026-10-04, reprise du « Team Preview » de Showdown. Jusque-là, accepter une
   invitation lançait le combat aussitôt, avec l'équipe choisie dans le chat.
 - **Décision** : une invitation acceptée ouvre un lobby (même direction artistique que l'écran d'échange). Chaque
   joueur voit son équipe complète et seulement le **modèle et le nom** des Pokémon adverses (ni niveau, ni objet, ni
   capacités, ni IV/EV — filtrés par le backend, pas par l'écran), choisit Ghost ou équipe Cobblemon, choisit son lead
-  (jamais transmis à l'adversaire) et se déclare prêt. Règles choisies par Claude et annoncées à Adrien : changer
+  (jamais transmis à l'adversaire) et se déclare prêt. Règles choisies par Claude et annoncées : changer
   d'équipe retire le « prêt » de l'adversaire ; être prêt verrouille équipe et lead ; le timer du lobby (150 s)
   donne le premier Pokémon comme lead à qui n'est pas prêt, puis active d'office le chrono de combat (90 s). Les
   Ghost sont rappelés dès l'ouverture du lobby.
@@ -272,24 +272,24 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-24 — Échanges et combats uniquement par la roue, PC uniquement par sa touche
 
-- **Contexte** : TODO-22, demande d'Adrien (2026-10-05) : se libérer des touches et commandes en double.
+- **Contexte** : TODO-22, demande du 2026-10-05 : se libérer des touches et commandes en double.
 - **Décision** : plus aucune commande ni touche pour ouvrir le PC, inviter à un échange ou à un combat, ni de
   commande `sendout` / `recall` (touche H et overlay Ghost à la place). Échanges et
   combats démarrent depuis la roue d'interaction de Cobblemon ; le PC s'ouvre avec sa touche (P). Les commandes
   `trade join|decline` et `battle join|decline|timer` restent, uniquement pour les boutons cliquables du chat
-  (choix d'Adrien). L'échange asynchrone par commandes est retiré du client ; l'API REST reste.
+  (choix retenu). L'échange asynchrone par commandes est retiré du client ; l'API REST reste.
 - **Conséquences** : touches G et B supprimées ; il faut être assez près de l'autre joueur pour ouvrir la roue sur lui.
 
 ## D-25 — Formats de combat : règles de Pokémon Showdown, vérifiées par le backend
 
 - **Contexte** : TODO-24 (étude `research/smogon-regulations.md` côté client). Pas d'API Smogon ; Pokémon Showdown
   publie ses formats, tiers et données en JavaScript public (licence MIT).
-- **Décision (Adrien)** : dans le lobby, les deux joueurs choisissent ensemble un format parmi 20 : « Libre » (défaut,
+- **Décision** : dans le lobby, les deux joueurs choisissent ensemble un format parmi 20 : « Libre » (défaut,
   sans règle) puis 8 formats National Dex et 11 formats Gen 9 en simple (OU, Ubers, UU, RU, NU, PU, ZU, LC, Monotype,
   1v1, Anything Goes). Le backend télécharge les données de Showdown à chaque démarrage (mise à jour journalisée,
   copie en cache, copie de secours livrée), résout les règles comme Showdown et vérifie les équipes ; les Pokémon qui
   enfreignent le format sont entourés en rouge et « Prêt » est refusé. Les règles que le moteur applique lui-même
-  (Sleep Clause Mod, Terastal Clause…) et le niveau du format (100, 5 en LC ; choix de Claude, Adrien n'ayant pas
+  (Sleep Clause Mod, Terastal Clause…) et le niveau du format (100, 5 en LC ; choix de Claude, faute de
   tranché) sont transmis à l'hôte. En 1v1, seul le lead combat.
 - **Limites** : sous-ensemble du validateur de Showdown — les movesets ne sont pas revérifiés contre les learnsets,
   les bannissements combinés (« A + B ») sont ignorés.
@@ -297,7 +297,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 ## D-26 — Rôle administrateur : fichier de pseudos, commandes client, contrôles côté backend
 
 - **Contexte** : TODO-25 (D-20 avait reporté les fonctions d'administration).
-- **Décision (Adrien)** : comme les ops d'un serveur Minecraft, un fichier `admins.txt` à côté du backend, un pseudo
+- **Décision** : comme les ops d'un serveur Minecraft, un fichier `admins.txt` à côté du backend, un pseudo
   par ligne. Pas de touche, seulement des commandes `/phantasmon admin` : ouvrir et manipuler le PC d'un joueur comme
   le sien, arrêter le combat ou le lobby d'un joueur (match nul), redémarrer le backend, plus les commandes de
   ping et de débogage déplacées ici.
@@ -309,10 +309,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-27 — Phantasmon Network développé sur `dev`
 
-- **Contexte** : Adrien déclare le Core terminé (2026-10-07) ; seul du polish UI / VFX / SFX / animations continue.
+- **Contexte** : le Core est déclaré terminé (2026-10-07) ; seul du polish UI / VFX / SFX / animations continue.
   La note de recherche `Phantasmon_Evolution_InterServeurs.md` prévoyait un « fork » pour expérimenter Network sans
   déstabiliser le Core.
-- **Décision (Adrien)** : ni nouveaux dépôts, ni branche dédiée ; Network est développé directement sur `dev`, dans
+- **Décision** : ni nouveaux dépôts, ni branche dédiée ; Network est développé directement sur `dev`, dans
   `Phantasmon-Client` et `Phantasmon-Backend`, en même temps que le polish du Core.
 - **Conséquences** : pas de fusion ni de report entre branches. Network arrive sur `dev` par étapes ; tant
   qu'aucun Anchor n'existe, il ne change rien au comportement du Core, donc aucun interrupteur n'est prévu. Chaque
@@ -323,7 +323,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 - **Contexte** : sans mod serveur, rien ne permet de vérifier qu'un joueur a le droit de poser un point d'accès au
   Global Hub sur un serveur donné.
-- **Décision (Adrien)** : tout joueur authentifié peut créer un Anchor, sans rôle particulier, mais **un seul**.
+- **Décision** : tout joueur authentifié peut créer un Anchor, sans rôle particulier, mais **un seul**.
 - **Garde-fous** : un Anchor par joueur, nom unique par serveur, suppression par le créateur ou par un admin
   (D-26), entrée dans le Hub uniquement sur consentement (D-29).
 - **Limite assumée** : le backend ne peut pas vérifier que le créateur se trouvait réellement sur ce serveur à cette
@@ -341,9 +341,9 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-30 — Hub Anchors partagés au sein d'un serveur, jamais entre serveurs
 
-- **Contexte** : précision d'Adrien (2026-10-07) après le premier test des avatars. Exemple : quatre joueurs, deux
+- **Contexte** : précision du 2026-10-07 après le premier test des avatars. Exemple : quatre joueurs, deux
   serveurs ; J1 et J2 sur S1, J3 et J4 sur S2. Chacun pose son Anchor (J1 pose A1 sur S1, etc.).
-- **Décision (Adrien)** :
+- **Décision** :
   - J2 voit l'Anchor de J1 et peut l'utiliser pour entrer dans le Hub : **un serveur partage ses Anchors entre ses
     joueurs** ;
   - J3 et J4 ne voient pas A1 : **deux serveurs ne se partagent jamais leurs Anchors** ; de même, l'Anchor créé par
@@ -370,7 +370,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-31 — Spectateurs d'un combat Ghost
 
-- **Contexte** : Adrien (2026-10-07) veut qu'on puisse regarder un combat « comme dans Cobblemon ». Cobblemon gère
+- **Contexte** : demande du 2026-10-07 : pouvoir regarder un combat « comme dans Cobblemon ». Cobblemon gère
   ses spectateurs côté serveur (`SpectateBattleHandler`) ; un combat Ghost tourne sur le client hôte, sans serveur.
 - **Décision** :
   - entrée « Regarder le combat Ghost » dans la roue d'interaction (R sur un joueur ou sur un avatar du Global Hub),
@@ -389,7 +389,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-32 — Combat solo d'un admin contre un miroir de son équipe
 
-- **Contexte** : Adrien (2026-10-07) veut une commande admin pour « lancer un combat contre soi-même ».
+- **Contexte** : demande du 2026-10-07 : une commande admin pour « lancer un combat contre soi-même ».
 - **Décision (interprétation de Claude)** : `/phantasmon admin battle solo` démarre un vrai combat Ghost contre un
   miroir de l'équipe Ghost de l'admin, joué par l'IA aléatoire de Cobblemon sur son client (l'hôte). Sans lobby, format
   Libre, intro normale. C'est un combat en direct pour le backend (`LiveBattle` dont hôte et invité sont l'admin) :
@@ -399,10 +399,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-33 — Terrain d'un combat Ghost visible par les joueurs alentour
 
-- **Contexte** : bug signalé par Adrien (2026-10-07) : dans le Hub, les Pokémon d'un joueur en combat n'apparaissaient
+- **Contexte** : bug signalé le 2026-10-07 : dans le Hub, les Pokémon d'un joueur en combat n'apparaissaient
   que chez ceux qui regardaient le combat en spectateur. Dans Cobblemon, les Pokémon d'un combat sont de vraies
   entités que tout joueur proche voit.
-- **Décision (choix d'Adrien entre deux options)** :
+- **Décision (choix entre deux options)** :
   - sont **témoins** d'un combat les joueurs du même serveur et de la même dimension que l'hôte ou l'invité, et, si
     l'un des deux est dans le Global Hub, tous les membres du Hub ; ni les deux joueurs ni les spectateurs. Exemple :
     J1 (serveur S1, dans le Hub) combat J3 (serveur S2) ; J2 sur S1 hors Hub et J4 dans le Hub voient le terrain ;
@@ -419,9 +419,9 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-34 — Construction du Global Hub par un schematic en blocs client
 
-- **Contexte** : Adrien (2026-10-08) veut que le Global Hub ait un aspect : poser un Anchor y construit, chez chaque
+- **Contexte** : demande du 2026-10-08 : que le Global Hub ait un aspect : poser un Anchor y construit, chez chaque
   client, une salle ou une arène tirée d'un schematic, en « faux » blocs que le serveur Minecraft ne connaît pas.
-- **Décision (règles d'Adrien)** :
+- **Décision (règles demandées)** :
   - un seul schematic `.schem` ou `.litematic` dans `hub_schematics/hub_global/` du backend, de la taille d'un Anchor
     (21 × 21 × 21) ; sinon le backend refuse de démarrer ;
   - ancrage : centre de la couche du bas sur le bloc d'où l'Anchor est posé ; rotation avec l'Anchor ;
@@ -439,10 +439,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-35 — Plusieurs hubs créés par les admins, chacun espace séparé
 
-- **Contexte** : Adrien (2026-10-08) veut que les admins créent des hubs (nom, longueur, largeur, hauteur), chacun avec
+- **Contexte** : demande du 2026-10-08 : que les admins créent des hubs (nom, longueur, largeur, hauteur), chacun avec
   son dossier de schematics, et que les joueurs posent un Anchor **par hub** avec `hub anchor create <hub>`, les noms
   des hubs apparaissant dans la commande dès leur création ; les admins suppriment un hub par son nom.
-- **Décision (choix d'Adrien)** :
+- **Décision (choix retenu)** :
   - commande admin `/phantasmon admin hub create <nom> <longueur> <largeur> <hauteur>` : hub en base (table `hubs`)
     et dossier `hub_schematics/hub_<nom>/` ; `delete <nom>` ; `reload <nom>` relit le dossier sans redémarrer ;
   - un hub sans schematic fonctionne sans construction ; le backend ne refuse de démarrer que pour un dossier avec
@@ -463,12 +463,12 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-36 — Vocal dans les hubs par Simple Voice Chat, dépendance facultative
 
-- **Contexte** : Adrien (2026-10-09) veut que les joueurs d'un hub s'entendent comme sur un même serveur avec Simple
+- **Contexte** : demande du 2026-10-09 : que les joueurs d'un hub s'entendent comme sur un même serveur avec Simple
   Voice Chat (présent dans le modpack), en passant par le backend ; la dépendance doit être **facultative et non
   bloquante** : sans le mod, on entre dans le hub sans vocal.
 - **Constat** (code de Simple Voice Chat 2.5.35 / 2.6) : son client n'enregistre le micro et ne joue les voix que
   connecté à un serveur vocal Simple Voice Chat — le serveur Minecraft du joueur (ou son monde solo) doit l'avoir.
-- **Décision (choix d'Adrien)** :
+- **Décision (choix retenu)** :
   - limite acceptée : le vocal du hub marche quand Simple Voice Chat est connecté sur le serveur du joueur ; sinon le
     joueur est dans le hub sans vocal (ni parler ni entendre), avec un message ;
   - voix en 3D depuis l'avatar de l'orateur, à la distance du serveur vocal, comme la voix de proximité.
@@ -488,10 +488,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-37 — Mise en scène des combats sortie dans le mod Cobblemon Battle Showtime
 
-- **Contexte** : Adrien (2026-10-29) voit Phantasmon devenir un fourre-tout (Ghost, mise en scène, hubs, bientôt des
+- **Contexte** : constat du 2026-10-29 : Phantasmon devient un fourre-tout (Ghost, mise en scène, hubs, bientôt des
   événements) et veut le découper en mods qu'il fera évoluer un par un. Le premier découpage : la mise en scène des
   combats, qui doit aussi servir aux combats Cobblemon classiques **et** rester toujours compatible avec Phantasmon.
-- **Décision (choix d'Adrien)** :
+- **Décision (choix retenu)** :
   - nouveau mod client **Cobblemon Battle Showtime** (`Cobblemon-Battle-Showtime`, mod id `cobblemon_battle_showtime`), qui ne dépend
     que de Cobblemon et d'aucun backend ;
   - **deux jars séparés** : Phantasmon le déclare obligatoire (`"cobblemon_battle_showtime": ">=0.1.0 <0.2.0"`) et ne
@@ -512,7 +512,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
     le casse casse sa compilation ; le script de déploiement construit et installe les deux jars ;
   - les aperçus `/phantasmon admin debug intro|spectacle` deviennent `/showtime preview intro|<effet>`, ouverts à
     tous (l'aperçu d'intro n'a plus de musique).
-- **Complément (Adrien, 2026-10-29)** : les musiques de combat vont aussi dans Showtime (`BattleMusic`, réglages
+- **Complément (2026-10-29)** : les musiques de combat vont aussi dans Showtime (`BattleMusic`, réglages
   `MusicSettings`, `MusicManagerMixin`, bouton « musique suivante ») ; Showtime joue lui-même la musique d'intro
   puis de combat ; Phantasmon garde la main sur le lobby, la victoire, la défaite et l'arrêt, et garde son écran de
   musiques (touche N), qui utilise ceux de Showtime. Le pack de ressources devient « Cobblemon Battle Showtime Music »
@@ -522,10 +522,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-38 — Hubs miroirs : terrain d'un serveur copié dans un monde solo (Phantasmon Events)
 
-- **Contexte** : Adrien (2026-10-29) veut animer ses événements depuis un monde solo (tous les droits) sur le terrain
+- **Contexte** : demande du 2026-10-29 : animer des événements depuis un monde solo (tous les droits) sur le terrain
   réel d'une zone d'un serveur multijoueur, sans mod serveur (D-01) : les blocs vont du serveur vers le monde solo,
   jamais l'inverse. Add-on séparé `Phantasmon-Events`, qui dépend de Phantasmon et de Cobblemon Battle Showtime.
-- **Décision (choix d'Adrien)** :
+- **Décision (choix retenu)** :
   - un hub peut être **miroir** (`hubs.mirror`) : créé, redimensionné, supprimé par les admins seulement
     (`/events hub create <nom> <rayon>`, `resize <hub> <±N>`, `delete <hub>`) ;
   - taille par **rayon**, sans limite haute (responsabilité des admins) : un carré de côté `2 × rayon + 1` autour du
@@ -549,7 +549,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-39 — Le moins de commandes possible, toutes sous `/phantasmon`
 
-- **Date** : 2026-10-30 (Adrien).
+- **Date** : 2026-10-30.
 - **Contexte** : le modpack a déjà beaucoup de touches ; Phantasmon passe par la roue d'interaction de Cobblemon, le
   PC et des menus. Il restait des commandes décommissionnées (`/phantasmon pokemon *`, échange asynchrone, invitation
   au Hub), des commandes qui ne servaient qu'aux boutons du chat, et des commandes d'Events sous `/events`.
@@ -581,7 +581,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 ## D-41 — Phantasmon Events, add-on facultatif : module chargé par le backend Phantasmon
 
-- **Date** : 2026-11-10 (Adrien).
+- **Date** : 2026-11-10.
 - **Contexte** : du code d'Events (hubs miroirs, tournois, PNJ d'événements et leurs IA) vit dans les dépôts
   Phantasmon. Un admin qui ne veut que Phantasmon l'embarque quand même : tables, routes, IA.
 - **Décision** : Events est **facultatif**. Le backend Phantasmon reste un seul processus ; la partie serveur
@@ -592,7 +592,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   TODO-35. E1 (2026-11-10) : package `addon` (`WsMessageHandler`, `NpcOpponentProvider`, `TournamentHook`,
   `HubListener`, `PublicRoutesProvider`), le cœur ne référence plus `events` (garde-fou `CoreIndependenceTest`).
   E4 (2026-11-10) : IA expert / Reborn dans le mod Events (`PhantasmonApi.registerBattleAi`). E2 (2026-11-10, choix
-  d'Adrien : « type de hub » dans le cœur) : `hubs.kind` (V25), point d'extension `HubKind`, module
+  retenu : « type de hub » dans le cœur) : `hubs.kind` (V25), point d'extension `HubKind`, module
   `Phantasmon-Events/backend` (même package `events`, Flyway propre `db/events`), jar du cœur en `PropertiesLauncher`
   (`Loader-Path: addons/`), `GET /version` liste les add-ons, `deploy-ubuntu.sh` installe le module (`--no-events`).
 

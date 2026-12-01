@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  * — whichever one is given, the Pokémon ends up with only that kind of
  * location, the other cleared. A plain {@code null} on all three means "don't
  * move it" (partial-update convention). Uniform drag-and-drop semantics
- * (Adrien 2026-09-27) apply regardless of which combination of PC/team is
+ * (2026-09-27) apply regardless of which combination of PC/team is
  * involved: an empty destination is a plain move, an occupied one **swaps**
  * the two Pokémon's locations — there is no automatic first-free-slot
  * fallback here, the player always names the exact destination.

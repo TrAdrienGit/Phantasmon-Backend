@@ -35,7 +35,7 @@ import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Admin solo battle (Adrien 2026-10-07): an admin fights a mirror of their own Ghost team, played by Cobblemon's AI on
+ * Admin solo battle (2026-10-07): an admin fights a mirror of their own Ghost team, played by Cobblemon's AI on
  * their client — a real live battle for the backend, so spectators can watch it, but never stored.
  */
 @Import(TestcontainersConfiguration.class)

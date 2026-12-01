@@ -125,7 +125,7 @@ public class HubAnchorService {
 
 	/**
 	 * {@code HubAnchorsChanged}: the players of that server reload its anchors at once (their builds appear or go),
-	 * instead of at their next 30 s refresh (Adrien 2026-11-10: a deleted anchor stayed ~20 s).
+	 * instead of at their next 30 s refresh (2026-11-10: a deleted anchor stayed ~20 s).
 	 */
 	private void announce(HubAnchor anchor) {
 		sessionRegistry.broadcast(com.mystaria.phantasmon_backend.websocket.WsMessage.of("HubAnchorsChanged",

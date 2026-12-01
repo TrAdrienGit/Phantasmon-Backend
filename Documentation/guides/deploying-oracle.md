@@ -90,13 +90,13 @@ PHANTASMON_DEPLOY_HOST=ubuntu@<ip> bash scripts/deploy-ubuntu.sh
   par défaut depuis le 2026-11-25).
 - **Serveur Minecraft** (copie des hubs miroirs, `mirror-server` d'Events) : son `backend_url` doit pointer vers
   `https://<nom>`.
-- **Page de téléchargements** : `phantasmon.downloads.share-base` pointe toujours vers le Nextcloud de `server-linux`.
-  Les liens marchent tant que `server-linux` est allumé ; sinon, mettre `PHANTASMON_DOWNLOADS_SHARE_BASE` dans le `.env`.
+- **Page de téléchargements** : son partage est réglé par `PHANTASMON_DOWNLOADS_SHARE_BASE` dans le `.env`
+  (le Nextcloud de `server-linux`). Les liens marchent tant que ce serveur est allumé.
 - **Tailscale Funnel** de `server-linux` : `tailscale funnel reset` quand la bascule est validée.
 - **Sauvegardes** : le `pg_dump` quotidien reste sur la machine Oracle (`/opt/phantasmon/backups`). En garder une copie
   ailleurs (par exemple une copie quotidienne vers `server-linux`) est à mettre en place.
 
 ## 7. Revenir en arrière
 
-Rien n'est supprimé sur `server-linux` : `ssh root@100.101.1.79 systemctl enable --now phantasmon-backend`, puis remettre
+Rien n'est supprimé sur `server-linux` : `ssh root@192.0.2.20 systemctl enable --now phantasmon-backend`, puis remettre
 l'ancienne adresse dans les clients. Les données écrites entre-temps sur Oracle ne sont pas recopiées.

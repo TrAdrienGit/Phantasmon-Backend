@@ -8,15 +8,16 @@
 #   3. copies the data to the VM, then deploys there with that dump (scripts/deploy-ubuntu.sh --restore-dump);
 #   4. checks /health on the VM. server-linux's backend stays stopped and disabled: to go back, start it again there
 #      (systemctl enable --now phantasmon-backend), nothing was deleted.
-# Source: PHANTASMON_OLD_HOST (default root@100.101.1.79). The dump and the archive hold real player data: they only
+# Source: PHANTASMON_OLD_HOST (user@host), from the environment or else the .env. The dump and the archive hold real player data: they only
 # go through a private temporary folder, deleted at the end.
 set -euo pipefail
 
 TO="${1:?Usage: migrate-from-server-linux.sh ubuntu@<oracle address> [--yes]}"
 ASSUME_YES=0
 [[ "${2:-}" == "--yes" ]] && ASSUME_YES=1
-FROM="${PHANTASMON_OLD_HOST:-root@100.101.1.79}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+FROM="${PHANTASMON_OLD_HOST:-$(grep -E '^PHANTASMON_OLD_HOST=' "$ROOT/.env" | tail -n 1 | cut -d= -f2- | tr -d "\"'\r" || true)}"
+[[ -n "$FROM" ]] || { echo "No source: set PHANTASMON_OLD_HOST (user@host) in .env."; exit 1; }
 APP=/opt/phantasmon
 
 log() { echo "==> $*"; }

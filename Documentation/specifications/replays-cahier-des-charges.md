@@ -5,7 +5,7 @@
 >
 > **Statut** : décisions validées le 2026-11-29 (toutes les propositions retenues, section 9). R1 (enregistrement et
 > stockage) codé et vérifié en jeu le 2026-11-29 ; R2 (menu Replays, touche K) validé en jeu le 2026-11-30 ;
-> R3 (lecteur de base) validé en jeu le 2026-11-30 ; R4 (contrôles, terrain aplani, équipes Battle Extras, barre au style du PC) validé en jeu le 2026-11-30 ; R5 (finitions) codé le 2026-11-30, sans test en jeu (à la demande de Gwen).
+> R3 (lecteur de base) validé en jeu le 2026-11-30 ; R4 (contrôles, terrain aplani, équipes Battle Extras, barre au style du PC) validé en jeu le 2026-11-30 ; R5 (finitions) codé le 2026-11-30, sans test en jeu (sur demande).
 
 ## 1. Ce que veut le joueur
 
@@ -231,7 +231,7 @@ Nouvelles erreurs : `ERROR_REPLAY_NOT_FOUND`, `ERROR_REPLAY_PLAYER_UNKNOWN` (pse
 
 ## 9. Décisions
 
-À cocher par Gwen. Ma proposition est en premier.
+À cocher. Ma proposition est en premier.
 
 - [x] **Touche par défaut** : `K` (libre dans le modpack ; à vérifier en jeu) — ou une autre :
 - [x] **Combats enregistrés** : les combats Ghost entre joueurs seulement — ou aussi les combats contre une IA ou un PNJ

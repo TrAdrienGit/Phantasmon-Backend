@@ -270,7 +270,7 @@ class PokemonControllerTest {
 				.andExpect(jsonPath("$.error_code").value("ERROR_POKEMON_INCOMPLETE_BOX_DESTINATION"));
 	}
 
-	/** Uniform drag&drop semantics (Adrien 2026-09-27): occupied destination swaps, regardless of PC/team mix. */
+	/** Uniform drag&drop semantics (2026-09-27): occupied destination swaps, regardless of PC/team mix. */
 	@Test
 	void movingPcPokemonOntoOccupiedTeamSlotSwapsBothWays() throws Exception {
 		String teamMemberUuid = com.jayway.jsonpath.JsonPath.read(

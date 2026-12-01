@@ -354,7 +354,7 @@ public class PhantasmonWebSocketHandler extends TextWebSocketHandler {
 	 * (it answers "who else is in my group"), but a Ghost's owner must also see
 	 * their own Ghost appear/move/disappear locally — otherwise a lone player
 	 * sending their Ghost out sees nothing at all, which is indistinguishable
-	 * from the feature being broken (found via Adrien's manual QA, 2026-09-26).
+	 * from the feature being broken (found by manual testing, 2026-09-26).
 	 */
 	private void broadcastToGroupAndSelf(UUID playerUuid, WsMessage message) {
 		List<UUID> recipients = new java.util.ArrayList<>(presenceService.groupMembers(playerUuid));

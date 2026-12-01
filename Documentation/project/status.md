@@ -20,14 +20,14 @@ Plan de référence : [`specifications/cad-4-plan-developpement.md`](../specific
 | 6 | Client : PC, équipe, édition, import Showdown | ✅ Terminée | PC graphique et éditeur validés (2026-10-02) ; export Showdown ajouté (2026-10-03) |
 | 7 | Client : rendu des Ghost, sortie/rappel, cycle de vie | ✅ Terminée | Validée à deux comptes (2026-09-29) |
 | 8 | Client : interface d'échange | ✅ Terminée | Échange en direct validé à deux comptes (2026-10-02) |
-| 9 | Client + backend : combat Ghost (client hôte) | ✅ Terminée (2026-10-06) | Cœur validé à deux comptes, hôte LAN et hôte client pur (2026-10-03) ; puis lobby, formats Smogon, intros, caméra, musique, Méga / Z / Téra, rôle admin, tous validés en jeu par Adrien |
+| 9 | Client + backend : combat Ghost (client hôte) | ✅ Terminée (2026-10-06) | Cœur validé à deux comptes, hôte LAN et hôte client pur (2026-10-03) ; puis lobby, formats Smogon, intros, caméra, musique, Méga / Z / Téra, rôle admin, tous validés en jeu |
 | 10 | Durcissement et publication | ⏳ Non commencée | Voir §3 |
 
-Adrien a confirmé le fonctionnement en jeu des phases 1 à 8 le 2026-10-03, et déclaré la phase 9 terminée le
+Fonctionnement en jeu des phases 1 à 8 confirmé le 2026-10-03, et phase 9 déclarée terminée le
 2026-10-06. Les TODO restants sont mis en suspens (voir `known-issues.md`) : la plupart concernent la machine de
-production (phase 10), qu'Adrien ne monte pas pour l'instant (il reste sur sa machine de développement).
+production (phase 10), qui n'est pas montée pour l'instant (tout reste sur la machine de développement).
 
-**2026-10-07 — Core déclaré terminé par Adrien.** Seul du polish (UI, VFX, SFX, animations) continue sur `dev`.
+**2026-10-07 — Core déclaré terminé.** Seul du polish (UI, VFX, SFX, animations) continue sur `dev`.
 Le projet passe à **Phantasmon Network** (couche inter-serveurs), développé directement sur `dev`
 ([D-27](../architecture/decisions.md#d-27--phantasmon-network-développé-sur-dev)) selon
 [`specifications/network-cahier-des-charges.md`](../specifications/network-cahier-des-charges.md).
@@ -36,21 +36,23 @@ validés en jeu le 2026-10-07.**
 
 **2026-10-30 — Une seule branche.** Depuis le découpage en mods (Showtime, Events, Trahison), chaque dépôt vit sur `main` uniquement ; `dev` a été fusionnée puis supprimée.
 
+**2026-12-01 — Dépôts publics sans information personnelle** (déployé et validé le 2026-12-01). Noms, adresses et chemins remplacés par le pseudo et des valeurs d'exemple. La cible du déploiement et l'adresse du partage de téléchargements se règlent dans le `.env` du Backend. Les commentaires des migrations déjà appliquées restent tels quels.
+
 **Découpage en mods (depuis le 2026-10-29).** La mise en scène des combats est le mod **Cobblemon Battle Showtime**
 (D-37, D-40), dont Phantasmon dépend (`>=1.0.0 <2.0.0`). **Phantasmon Events** est un add-on qui dépend de Phantasmon
 (`>=0.1.0 <0.2.0`). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
 ses points d'extension (`addon`) et charge le module `Phantasmon-Events/backend` depuis son dossier `addons/` ;
 sans lui, Phantasmon tourne seul. Les IA des PNJ sont dans le mod Events.
-**Depuis le 2026-11-10, les tests se font sans Events** (Adrien) : backend déployé avec `--no-events`, clients
-Cobblemon Academy (MystAria_, TheMashen) sur notre serveur Minecraft ; les hubs miroirs restent en base, masqués par
+**Depuis le 2026-11-10, les tests se font sans Events** : backend déployé avec `--no-events`, clients
+Cobblemon Academy (MystAria_, TestPlayer2) sur notre serveur Minecraft ; les hubs miroirs restent en base, masqués par
 le cœur tant que le module n'est pas chargé.
 
 **Novembre 2026.** Modération du chat du hub (TODO-31), sol du hub (TODO-33), import d'équipe complète (Méga et
 Primo importés sous leur forme de base), vrais objets tenus, talents importés et amitié dans les combats Ghost,
-compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showtime. Validés en jeu par Adrien : vocal du hub
+compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showtime. Validés en jeu : vocal du hub
 (D-36), terrain visible sans regarder (D-33, à revoir), blocs fantômes des hubs miroirs (D-38), debug de l'IA des PNJ.
 
-**Du 2026-11-10 au 2026-11-24, tout validé en jeu par Adrien.**
+**Du 2026-11-10 au 2026-11-24, tout validé en jeu.**
 
 - Menu Phantasmon (touche **H**) refait dans le style de Showtime : hubs, musique, réglages (adresse du backend),
   gestionnaire des hubs pour tous les joueurs ; PC, éditeur, échange et lobby refaits dans le même style (V2).
@@ -72,15 +74,15 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 
 | Étape Network | Périmètre | Statut |
 |---|---|---|
-| N0 | Cahier des charges, décisions D-27 à D-29 | ✅ Validé par Adrien (2026-10-07) |
+| N0 | Cahier des charges, décisions D-27 à D-29 | ✅ Validé (2026-10-07) |
 | N1 | Backend : Hub Anchors (V11, REST, quotas, droits) | ✅ Terminée (2026-10-07) : `hub/`, `V11`, 8 tests d'intégration ; docs de référence à jour |
 | N2 | Backend : `HubService` (capacité 50, `HubJoin` / `HubMove`, chat, TTL) | ✅ Terminée (2026-10-07) : 7 tests WebSocket réels (2 empreintes, capacité, anti-doublon, chat, sorties) |
-| N3 | Client : commandes et affichage des Anchors, consentement, transformation de coordonnées, chat | ✅ Terminée, validée en jeu par Adrien (2026-10-07) |
-| N4 | Client : avatars des joueurs distants | ✅ Validée en jeu par Adrien (2026-10-07), avec skin complet, cape et collisions |
-| N5 | Les deux : Ghost dans le Hub ; validation du jalon 1 en jeu | ✅ Terminée, validée en jeu par Adrien (2026-10-07) — **jalon 1 terminé** |
-| N6 | Client : roue Ghost sur un avatar (jalon 2) | ✅ Terminée, validée en jeu par Adrien (2026-10-07) |
-| N7 | Client : avatar comme adversaire (combat, caméra, lobby, intro) | ✅ Terminée, validée en jeu par Adrien (2026-10-07) |
-| N8 | Les deux : validation du jalon 2 (échange et combat entre deux serveurs) | ✅ Validée par Adrien (2026-10-07) — **jalon 2 terminé** |
+| N3 | Client : commandes et affichage des Anchors, consentement, transformation de coordonnées, chat | ✅ Terminée, validée en jeu (2026-10-07) |
+| N4 | Client : avatars des joueurs distants | ✅ Validée en jeu (2026-10-07), avec skin complet, cape et collisions |
+| N5 | Les deux : Ghost dans le Hub ; validation du jalon 1 en jeu | ✅ Terminée, validée en jeu (2026-10-07) — **jalon 1 terminé** |
+| N6 | Client : roue Ghost sur un avatar (jalon 2) | ✅ Terminée, validée en jeu (2026-10-07) |
+| N7 | Client : avatar comme adversaire (combat, caméra, lobby, intro) | ✅ Terminée, validée en jeu (2026-10-07) |
+| N8 | Les deux : validation du jalon 2 (échange et combat entre deux serveurs) | ✅ Validée (2026-10-07) — **jalon 2 terminé** |
 
 ## 2. Fonctionnalités disponibles
 

@@ -5,7 +5,7 @@
 >
 > **Rédigé le 2026-10-07**, sur la base de la note de recherche
 > [`research/Phantasmon_Evolution_InterServeurs.md`](../research/Phantasmon_Evolution_InterServeurs.md), puis
-> complété le même jour avec les réponses d'Adrien (taille, capacité, quota, chat, branche).
+> complété le même jour avec les réponses reçues (taille, capacité, quota, chat, branche).
 > **Précisé le 2026-10-07 (D-30)** : les Anchors sont partagés entre les joueurs d'un même serveur, jamais entre serveurs.
 > **Statut : jalons 1 (« Hub social minimal ») et 2 (« Interactions ») terminés et validés en jeu le 2026-10-07.** Les jalons suivants sont seulement esquissés.
 
@@ -13,7 +13,7 @@
 
 ## 1. Point de départ
 
-Adrien a déclaré le **Core terminé le 2026-10-07** : les phases 0 à 9 du CAD sont livrées et validées en jeu. Il ne
+Le **Core est déclaré terminé le 2026-10-07** : les phases 0 à 9 du CAD sont livrées et validées en jeu. Il ne
 reste sur le Core que du polish (UI, VFX, SFX, animations), qui continue en parallèle.
 
 Phantasmon Network transforme Phantasmon en **couche de présence et d'interaction entre plusieurs serveurs
@@ -192,7 +192,7 @@ Ainsi un avatar marche toujours sur le sol de l'Anchor local, quel que soit le r
   se résout par le profil Mojang (`MinecraftSessionService` / `SkinManager`), car un faux joueur n'a pas de
   `PlayerInfo` dans la connexion : il faudra surcharger la récupération du skin (sous-classe ou Mixin, D-15).
 - Interpolation : positions reçues à 10 Hz, rendu lissé sur ~100 ms, comme D-11 pour les Ghost.
-- Étiquette : pseudo + marque discrète « Hub ». Rien n'indique de quel serveur vient l'avatar (choix d'Adrien).
+- Étiquette : pseudo + marque discrète « Hub ». Rien n'indique de quel serveur vient l'avatar (choix retenu).
 - Ghost d'un joueur distant : réutilise `GhostEntityManager`, ancré sur l'avatar au lieu d'un joueur réel.
 - Points à vérifier au prototype : un faux `RemotePlayer` ne doit pas apparaître dans la liste des joueurs (Tab), ni
   perturber les mods de la modpack qui parcourent `level.players()` (voir les conflits connus avec catchindicator,
@@ -269,12 +269,12 @@ Les étapes s'enchaînent comme dans le CAD Core : backend d'abord (TDD), puis c
 
 | Étape | Dépôt | Contenu | Critère de fin |
 |---|---|---|---|
-| N0 | Les deux | Ce cahier des charges ; décisions D-27 à D-29 | Validé par Adrien |
+| N0 | Les deux | Ce cahier des charges ; décisions D-27 à D-29 | Validé |
 | N1 | Backend | `hub_anchors` (V11), REST anchors, quota, droits, idempotence, codes d'erreur | Tests d'intégration verts, docs de référence |
 | N2 | Backend | `HubService` : capacité, `HubJoin`/`HubLeave`/`HubMove`, chat, TTL et fermeture de session (anti-doublon revu par D-30 : côté client) | Tests WebSocket réels à 3 clients simulés sur 2 empreintes |
 | N3 | Client | Commandes Anchor, affichage du cube, détection d'entrée/sortie, invitation de consentement, transformation de coordonnées (tests purs), chat du Hub | Anchor créé et visible en jeu ; chat fonctionnel |
 | N4 | Client | Avatars distants : entité client, skin, interpolation, poses, étiquette ; envoi `HubMove` à 10 Hz | Deux comptes sur deux serveurs se voient bouger |
-| N5 | Les deux | Ghost dans le Hub (`HubGhostSpawn`/`Despawn`, suivi de l'avatar) | Critères §4.2 tous remplis, validation en jeu par Adrien |
+| N5 | Les deux | Ghost dans le Hub (`HubGhostSpawn`/`Despawn`, suivi de l'avatar) | Critères §4.2 tous remplis, validation en jeu |
 
 Tant que personne n'a créé d'Anchor, Network ne change rien au comportement du Core : il n'est donc pas nécessaire
 de le masquer derrière un interrupteur, même s'il arrive sur `dev` avant d'être complet.
@@ -284,7 +284,7 @@ empreintes) et deux comptes Mojang, comme pour les validations à deux comptes d
 
 ## 7. Jalon 2 — Interactions (terminé le 2026-10-07)
 
-Adrien : échange et combat avec l'avatar d'un joueur d'un autre serveur ; **pas d'émotes pour l'instant** (TODO-32).
+Validation en jeu : échange et combat avec l'avatar d'un joueur d'un autre serveur ; **pas d'émotes pour l'instant** (TODO-32).
 
 ### 7.1 Expérience joueur
 
@@ -318,16 +318,16 @@ Adrien : échange et combat avec l'avatar d'un joueur d'un autre serveur ; **pas
 |---|---|---|---|
 | N6 | Client | Roue Ghost sur un avatar ; test backend des invitations entre serveurs | Invitation reçue par un joueur d'un autre serveur |
 | N7 | Client | Avatar comme adversaire : combat, caméra, lobby, intro | Combat complet contre un joueur d'un autre serveur |
-| N8 | Les deux | Validation en jeu par Adrien : un échange et un combat entre deux serveurs | Jalon 2 terminé |
+| N8 | Les deux | Validation en jeu : un échange et un combat entre deux serveurs | Jalon 2 terminé |
 
 ## 7 bis. Jalon « Hub bâti » — la construction du Global Hub (2026-10-08)
 
-Demande d'Adrien : le Global Hub prend un aspect. Poser un Anchor ne délimite plus seulement une zone : chaque client
+Demande : le Global Hub prend un aspect. Poser un Anchor ne délimite plus seulement une zone : chaque client
 y **construit** une salle, une arène… à partir d'un schematic fourni par le backend. Ce sont de **faux blocs** : le
 serveur Minecraft ne les connaît pas, le client si — même apparence, même éclairage, compatibles shaders, même
 hitbox. Décision [D-34](../architecture/decisions.md#d-34--construction-du-global-hub-par-un-schematic-en-blocs-client).
 
-### 7 bis.1 Règles (réponses d'Adrien du 2026-10-08)
+### 7 bis.1 Règles (réponses du 2026-10-08)
 
 | Sujet | Règle |
 |---|---|
@@ -355,11 +355,11 @@ hitbox. Décision [D-34](../architecture/decisions.md#d-34--construction-du-glob
 
 | Étape | Dépôt | Contenu | Critère de fin |
 |---|---|---|---|
-| H0 | Les deux | Ce chapitre, D-34 | Relu par Adrien |
+| H0 | Les deux | Ce chapitre, D-34 | Relu |
 | H1 | Backend | Chargement et contrôle du schematic au démarrage ; `GET /hub/schematic`, `GET /hub/schematic/file` | Tests verts |
 | H2 | Client | Cache par SHA-256 ; lecture `.schem` v1-v3 et `.litematic` ; disposition et rotation | Tests unitaires |
 | H3 | Client | Vérification d'air à la pose ; faux blocs posés, remis après chaque envoi du serveur, retirés avec l'Anchor | La salle s'affiche en jeu |
-| H4 | Client | Incassables, rien à poser dessus, portes / trappes / portillons locaux, blocs à contenu (panneaux…) au mieux | Validation en jeu par Adrien (avec Iris) |
+| H4 | Client | Incassables, rien à poser dessus, portes / trappes / portillons locaux, blocs à contenu (panneaux…) au mieux | Validation en jeu (avec Iris) |
 
 ## 7 ter. Plusieurs hubs (2026-10-08, D-35)
 
@@ -389,6 +389,6 @@ sourdine) et une catégorie de volume « Hub Phantasmon ».
 
 ## 9. Questions ouvertes
 
-Aucune pour le jalon 1. Réponses d'Adrien intégrées le 2026-10-07 : cube de 21 × 21 × 21, 50 joueurs, un Anchor par
+Aucune pour le jalon 1. Réponses intégrées le 2026-10-07 : cube de 21 × 21 × 21, 50 joueurs, un Anchor par
 joueur ; un seul Hub, public (Hubs privés en TODO-29) ; chat du Hub dans le jalon 1 ; développement sur `dev` ;
 **aucune indication du serveur d'origine** d'un avatar (seuls le pseudo et la marque « Hub » sont affichés).

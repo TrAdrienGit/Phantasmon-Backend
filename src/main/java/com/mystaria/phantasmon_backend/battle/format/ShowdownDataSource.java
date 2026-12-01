@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Where the format rules come from (TODO-24, Adrien 2026-10-06: checked for updates at every backend start). At
+ * Where the format rules come from (TODO-24, 2026-10-06: checked for updates at every backend start). At
  * startup each Showdown file is downloaded (formats, tiers, Pokédex, items, moves, abilities from
  * {@code play.pokemonshowdown.com/data/}, rule definitions and the Champions mod's data from the Showdown repository); a file that changed is
  * written over its cached copy ({@code phantasmon.showdown.cache-dir}) and logged. A file that can't be downloaded
