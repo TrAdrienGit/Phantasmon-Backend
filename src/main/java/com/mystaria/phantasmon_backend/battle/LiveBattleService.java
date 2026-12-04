@@ -159,12 +159,50 @@ public class LiveBattleService {
 		}
 	}
 
-	/** One player's side of a lobby: team choice, resolved team (in team order), lead index, ready flag. */
+	/**
+	 * One player's side of a lobby: team choice, resolved team (in team order), lead index (singles), the Pokémon
+	 * picked in order (doubles: 1 and 2 lead, left then right, the next ones wait on the bench), ready flag.
+	 */
 	private static final class LobbySide {
 		BattleTeam choice;
 		List<PokemonResponse> team;
 		int lead;
+		final List<Integer> picks = new ArrayList<>();
 		boolean ready;
+
+		/**
+		 * The whole team in battle order: picked in order (doubles, "pick n" formats), the picks in their order then the
+		 * others in team order; otherwise the lead then the others in team order.
+		 */
+		List<Integer> order(boolean picked) {
+			List<Integer> order = new ArrayList<>();
+			if (picked) {
+				for (int index : picks) {
+					if (index >= 0 && index < team.size() && !order.contains(index)) {
+						order.add(index);
+					}
+				}
+			} else if (!team.isEmpty()) {
+				order.add(lead >= 0 && lead < team.size() ? lead : 0);
+			}
+			for (int i = 0; i < team.size(); i++) {
+				if (!order.contains(i)) {
+					order.add(i);
+				}
+			}
+			return order;
+		}
+
+		/** The leads in slot order: one in singles, two in doubles ({@code count}; fewer if the team is smaller). */
+		List<Integer> leads(boolean picked, int count) {
+			List<Integer> order = order(picked);
+			return new ArrayList<>(order.subList(0, Math.min(count, order.size())));
+		}
+
+		void resetLeads() {
+			lead = 0;
+			picks.clear();
+		}
 	}
 
 	private static final class Lobby {
@@ -296,6 +334,52 @@ public class LiveBattleService {
 			}
 		}
 		return problems;
+	}
+
+	/** The formats a player may pick (the lobby picker's list), for the PC's team rows (2026-11-28). */
+	public List<Map<String, Object>> offeredFormats() {
+		return showdown.formats().offered().stream().map(LiveBattleService::formatEntry).toList();
+	}
+
+	/**
+	 * A PC team row checked against a format (2026-11-28): {@code pokemon} the row's Pokémon uuids in order (null for an
+	 * empty case), all the player's own; per entry, the rules it breaks ({@code code}, {@code subject}), empty for an
+	 * empty case or a Pokémon that is fine. Null if the format is unknown.
+	 */
+	public List<List<Map<String, String>>> validateOwned(UUID playerUuid, String formatId, List<UUID> pokemon) {
+		BattleFormats.Format format = formatId == null ? null : showdown.formats().get(formatId);
+		if (format == null || pokemon == null) {
+			return null;
+		}
+		Map<UUID, PokemonResponse> owned = new HashMap<>();
+		for (PokemonResponse response : pokemonService.listForOwner(playerUuid)) {
+			owned.put(response.uuid(), response);
+		}
+		List<PokemonResponse> team = new ArrayList<>();
+		for (UUID uuid : pokemon) {
+			if (uuid != null && owned.containsKey(uuid)) {
+				team.add(owned.get(uuid));
+			}
+		}
+		List<List<TeamValidator.Issue>> issues = team.isEmpty() ? List.of()
+				: showdown.validator().validate(format, team.stream().map(LiveBattleService::member).toList());
+		List<List<Map<String, String>>> result = new ArrayList<>();
+		int member = 0;
+		for (UUID uuid : pokemon) {
+			if (uuid == null || !owned.containsKey(uuid)) {
+				result.add(List.of());
+				continue;
+			}
+			List<TeamValidator.Issue> own = member < issues.size() ? issues.get(member) : List.of();
+			member++;
+			result.add(own.stream().map(issue -> {
+				Map<String, String> entry = new HashMap<>();
+				entry.put("code", issue.code());
+				entry.put("subject", issue.subject());
+				return entry;
+			}).toList());
+		}
+		return result;
 	}
 
 	private TournamentHook tournamentHook;
@@ -441,7 +525,7 @@ public class LiveBattleService {
 	private void choose(LobbySide side, UUID playerUuid, BattleTeam choice) {
 		side.choice = choice;
 		side.team = resolve(playerUuid, choice);
-		side.lead = 0;
+		side.resetLeads();
 	}
 
 	private List<PokemonResponse> resolve(UUID playerUuid, BattleTeam choice) {
@@ -469,12 +553,75 @@ public class LiveBattleService {
 			sendError(playerUuid, "ERROR_BATTLE_INVALID_PARTY");
 			return;
 		}
-		choose(side, playerUuid, choice);
+		if (format(lobby).randomTeam()) {
+			side.choice = choice; // a random format plays its generated team: this one waits for the next format
+		} else {
+			choose(side, playerUuid, choice);
+		}
 		if (lobby.npc == null) {
 			lobby.side(lobby.other(playerUuid)).ready = false;
 		}
 		sendLobby(lobby, playerUuid);
 		sendLobby(lobby, lobby.other(playerUuid));
+	}
+
+	/**
+	 * Random formats (2026-11-27): the team Showdown generated on the player's client for the lobby's format
+	 * ({@code formatId}, so a team generated for a format left since is dropped). The player sees it and picks their
+	 * lead(s) as with their own; the opponent never sees it before the battle.
+	 */
+	public synchronized void setLobbyRandomTeam(UUID playerUuid, UUID lobbyUuid, String formatId, Object rawTeam) {
+		Lobby lobby = lobbyOf(playerUuid, lobbyUuid);
+		if (lobby == null) {
+			return;
+		}
+		BattleFormats.Format format = format(lobby);
+		LobbySide side = lobby.side(playerUuid);
+		if (!format.randomTeam() || !format.id().equals(formatId) || side.ready) {
+			return; // stale: the format changed meanwhile
+		}
+		List<PokemonResponse> team = new ArrayList<>();
+		if (rawTeam instanceof List<?> list && !list.isEmpty() && list.size() <= format.maxTeamSize()) {
+			for (Object raw : list) {
+				PokemonResponse pokemon = raw instanceof Map<?, ?> map ? generated(playerUuid, map, team.size() + 1) : null;
+				if (pokemon == null) {
+					team.clear();
+					break;
+				}
+				team.add(pokemon);
+			}
+		}
+		if (team.isEmpty()) {
+			sendError(playerUuid, "ERROR_WS_MALFORMED_MESSAGE");
+			return;
+		}
+		side.team = team;
+		side.resetLeads();
+		log.info("Live battle lobby {}: random team of {} for {}", lobby.uuid, playerUuid,
+				team.stream().map(PokemonResponse::species).toList());
+		sendLobby(lobby, playerUuid);
+		sendLobby(lobby, lobby.other(playerUuid));
+	}
+
+	/** A generated Pokémon as the client sent it, or null if a field is missing. Never stored. */
+	@SuppressWarnings("unchecked")
+	private static PokemonResponse generated(UUID ownerUuid, Map<?, ?> member, int slot) {
+		if (!(member.get("species") instanceof String species) || species.isBlank() || species.length() > 64
+				|| !(member.get("level") instanceof Number level) || level.intValue() < 1 || level.intValue() > 100
+				|| !(member.get("data") instanceof Map<?, ?> data)) {
+			return null;
+		}
+		UUID uuid;
+		try {
+			uuid = UUID.fromString(String.valueOf(member.get("uuid")));
+		} catch (IllegalArgumentException ex) {
+			uuid = UUID.randomUUID();
+		}
+		return new PokemonResponse(uuid, ownerUuid, species, member.get("form") instanceof String form ? form : null,
+				level.intValue(), member.get("nature") instanceof String nature ? nature : "hardy",
+				member.get("ability") instanceof String ability ? ability : "", Boolean.TRUE.equals(member.get("is_shiny")),
+				null, null, slot, member.get("cobblemon_data_version") instanceof String version ? version : "?",
+				(Map<String, Object>) data);
 	}
 
 	/**
@@ -497,9 +644,20 @@ public class LiveBattleService {
 		if (formatId.equals(lobby.formatId)) {
 			return;
 		}
+		boolean wasRandom = format(lobby).randomTeam();
 		lobby.formatId = formatId;
 		lobby.inviterSide.ready = false;
 		lobby.inviteeSide.ready = false;
+		// Into a random format: the teams are generated anew (each client sends its own); out of one: back to theirs.
+		if (format(lobby).randomTeam()) {
+			for (LobbySide side : List.of(lobby.inviterSide, lobby.inviteeSide)) {
+				side.team = List.of();
+				side.resetLeads();
+			}
+		} else if (wasRandom) {
+			choose(lobby.inviterSide, lobby.inviterUuid, lobby.inviterSide.choice);
+			choose(lobby.inviteeSide, lobby.inviteeUuid, lobby.inviteeSide.choice);
+		}
 		log.info("Live battle lobby {}: format {} picked by {}", lobby.uuid, formatId, playerUuid);
 		sendLobby(lobby, playerUuid);
 		sendLobby(lobby, lobby.other(playerUuid));
@@ -636,7 +794,7 @@ public class LiveBattleService {
 				Boolean.TRUE.equals(data.get("pre_tera")));
 	}
 
-	/** Picks the lead. Only the player is told: the opponent must not learn it, nor even that it changed. */
+	/** Picks the lead (singles). Only the player is told: the opponent must not learn it, nor even that it changed. */
 	public synchronized void setLobbyLead(UUID playerUuid, UUID lobbyUuid, Integer index) {
 		Lobby lobby = lobbyOf(playerUuid, lobbyUuid);
 		if (lobby == null) {
@@ -653,6 +811,51 @@ public class LiveBattleService {
 		}
 	}
 
+	/**
+	 * Doubles (2026-11-27): picks a Pokémon in order — 1 and 2 lead (left, right), the next ones wait on the bench —
+	 * or, picked already, takes it out (the later ones move up). In a "pick n" format (VGC: 4 of 6) no more than n.
+	 * Only the player is told.
+	 */
+	public synchronized void toggleLobbyPick(UUID playerUuid, UUID lobbyUuid, Integer index) {
+		Lobby lobby = lobbyOf(playerUuid, lobbyUuid);
+		if (lobby == null) {
+			return;
+		}
+		LobbySide side = lobby.side(playerUuid);
+		if (side.ready) {
+			sendError(playerUuid, "ERROR_BATTLE_LOBBY_LOCKED");
+		} else if (index == null || index < 0 || index >= side.team.size()) {
+			sendError(playerUuid, "ERROR_WS_MALFORMED_MESSAGE");
+		} else if (side.picks.contains(index)) {
+			side.picks.remove(index);
+			sendLobby(lobby, playerUuid);
+		} else if (side.picks.size() >= battleSize(format(lobby), side.team.size())) {
+			sendLobby(lobby, playerUuid); // all picked: the client shows n/n, take one out first
+		} else {
+			side.picks.add(index);
+			sendLobby(lobby, playerUuid);
+		}
+	}
+
+	/**
+	 * Pokémon picked one by one in order (2026-11-27): doubles (1 and 2 lead), and the singles formats sending only
+	 * some of the team (BSS: 3 of 6, the first leads); else a single lead is picked.
+	 */
+	private static boolean pickMode(BattleFormats.Format format) {
+		return format.doubles() || format.pickedTeamSize() > 1;
+	}
+
+	/** Pokémon of a team of {@code teamSize} that go into the battle: the format's "pick n", else all of them. */
+	private static int battleSize(BattleFormats.Format format, int teamSize) {
+		return format.pickedTeamSize() > 0 ? Math.min(format.pickedTeamSize(), teamSize) : teamSize;
+	}
+
+	/** False while a random format's opponent (a player) has not sent the team Showdown generated for them. */
+	private boolean opponentTeamGenerated(Lobby lobby, LobbySide side) {
+		LobbySide opponent = side == lobby.inviterSide ? lobby.inviteeSide : lobby.inviterSide;
+		return lobby.npc != null || !format(lobby).randomTeam() || !opponent.team.isEmpty();
+	}
+
 	/** Ready (team and lead locked) or not. Both ready: the battle starts. */
 	public synchronized void setLobbyReady(UUID playerUuid, UUID lobbyUuid, boolean ready) {
 		Lobby lobby = lobbyOf(playerUuid, lobbyUuid);
@@ -662,6 +865,11 @@ public class LiveBattleService {
 		LobbySide side = lobby.side(playerUuid);
 		if (ready && side.team.isEmpty()) {
 			sendError(playerUuid, "ERROR_BATTLE_EMPTY_TEAM");
+			return;
+		}
+		if (ready && !opponentTeamGenerated(lobby, side)) {
+			// Random format: both teams must be generated before anyone locks in.
+			sendLobby(lobby, playerUuid);
 			return;
 		}
 		if (ready && breaksRules(issues(lobby, side.team))) {
@@ -707,7 +915,7 @@ public class LiveBattleService {
 			if (lobby.deadline == null || lobby.deadline.isAfter(now)) {
 				continue;
 			}
-			if (lobby.inviterSide.team.isEmpty() || lobby.inviteeSide.team.isEmpty()) {
+			if (lobby.inviterSide.team.isEmpty() || (lobby.inviteeSide.team.isEmpty() && lobby.npc == null)) {
 				cancelLobby(lobby, "EMPTY_TEAM", null);
 				continue;
 			}
@@ -717,7 +925,7 @@ public class LiveBattleService {
 			}
 			for (LobbySide side : List.of(lobby.inviterSide, lobby.inviteeSide)) {
 				if (!side.ready) {
-					side.lead = 0;
+					side.resetLeads();
 					side.ready = true;
 				}
 			}
@@ -761,11 +969,26 @@ public class LiveBattleService {
 		}
 		data.put("own_team_source", own.choice.source().name());
 		data.put("own_team", own.team);
-		data.put("own_lead", own.lead);
+		BattleFormats.Format lobbyFormat = format(lobby);
+		boolean doubles = lobbyFormat.doubles();
+		boolean picked = pickMode(lobbyFormat);
+		List<Integer> leads = own.leads(picked, lobbyFormat.activeCount());
+		data.put("own_lead", leads.isEmpty() ? 0 : leads.get(0));
+		data.put("own_leads", leads);
+		// Pick mode (doubles, "pick n"): the Pokémon picked in order; how many go into the battle (VGC: 4), the others
+		// are picked in team order. Random formats: each client sends the team Showdown generated for it.
+		data.put("pick_mode", picked);
+		data.put("random_team", lobbyFormat.randomTeam());
+		data.put("own_picks", List.copyOf(own.picks));
+		data.put("battle_size", battleSize(lobbyFormat, own.team.size()));
+		data.put("game_type", doubles ? BattleFormats.DOUBLES : BattleFormats.SINGLES);
 		data.put("own_ready", own.ready);
 		data.put("opponent_team_source", opponent.choice.source().name());
-		data.put("opponent_team", opponent.team.stream().map(LiveBattleService::preview).toList());
+		// A random format's teams stay secret until the battle: the opponent's is not even previewed.
+		data.put("opponent_team", lobbyFormat.randomTeam() ? List.of()
+				: opponent.team.stream().map(LiveBattleService::preview).toList());
 		data.put("opponent_ready", opponent.ready);
+		data.put("opponent_team_generated", opponentTeamGenerated(lobby, own));
 		data.put("timer_total_seconds", lobbyTimer.toSeconds());
 		data.put("timer_seconds_left", lobby.deadline == null ? null
 				: Math.max(0, Duration.between(clock.instant(), lobby.deadline).plusMillis(999).toSeconds()));
@@ -784,13 +1007,28 @@ public class LiveBattleService {
 		data.put("fields", fieldsFor(viewerUuid));
 		// A tournament match's or an event NPC's format is fixed (setLobbyFormat refuses it): the drop-down is locked.
 		data.put("format_fixed", lobby.tournamentMatch != null || lobby.npc != null);
-		data.put("formats", showdown.formats().offered().stream()
-				.map(format -> Map.of("id", format.id(), "name", format.name())).toList());
+		data.put("formats", showdown.formats().offered().stream().map(LiveBattleService::formatEntry).toList());
 		data.put("own_team_issues", issues(lobby, own.team).stream()
 				.map(list -> list.stream().map(issue -> Map.of("code", issue.code(), "subject", issue.subject())).toList())
 				.toList());
 		data.put("opponent_team_flags", issues(lobby, opponent.team).stream().map(list -> !list.isEmpty()).toList());
 		sessionRegistry.send(viewerUuid, WsMessage.of("BattleLobbyUpdated", data));
+	}
+
+	/** A format of the lobby's picker: its card (column, tags). */
+	private static Map<String, Object> formatEntry(BattleFormats.Format format) {
+		Map<String, Object> entry = new HashMap<>();
+		entry.put("id", format.id());
+		entry.put("name", format.name());
+		entry.put("game_type", format.gameType());
+		entry.put("column", format.column().name());
+		entry.put("natdex", format.natDex());
+		entry.put("champions", format.champions());
+		entry.put("random_team", format.randomTeam());
+		entry.put("adjust_level", format.adjustLevel());
+		entry.put("picked_team_size", format.pickedTeamSize());
+		entry.put("max_team_size", format.maxTeamSize());
+		return entry;
 	}
 
 	private static Map<String, Object> preview(PokemonResponse pokemon) {
@@ -811,14 +1049,20 @@ public class LiveBattleService {
 		return lobby;
 	}
 
-	/** A side's final team: Ghosts re-read (the team may have changed meanwhile), the lead moved first, slots renumbered. */
-	private List<PokemonResponse> battleTeam(UUID playerUuid, LobbySide side) {
-		UUID leadUuid = side.team.isEmpty() ? null : side.team.get(side.lead).uuid();
-		List<PokemonResponse> team = side.choice.isGhost() ? resolve(playerUuid, side.choice) : new ArrayList<>(side.team);
-		team.stream().filter(pokemon -> pokemon.uuid().equals(leadUuid)).findFirst().ifPresent(lead -> {
-			team.remove(lead);
-			team.add(0, lead);
-		});
+	/**
+	 * A side's final team: Ghosts re-read (the team may have changed meanwhile), the leads moved first in slot order
+	 * (two in doubles), slots renumbered.
+	 */
+	private List<PokemonResponse> battleTeam(UUID playerUuid, LobbySide side, BattleFormats.Format format) {
+		// The lead first; in pick mode the picks in their order (the others follow, in team order).
+		List<UUID> wanted = side.order(pickMode(format)).stream().map(index -> side.team.get(index).uuid()).toList();
+		// Ghosts are re-read; a random format's generated team is the one in the lobby.
+		List<PokemonResponse> team = side.choice.isGhost() && !format.randomTeam() ? resolve(playerUuid, side.choice)
+				: new ArrayList<>(side.team);
+		team.sort(Comparator.comparingInt(pokemon -> {
+			int rank = wanted.indexOf(pokemon.uuid());
+			return rank < 0 ? Integer.MAX_VALUE : rank;
+		}));
 		List<PokemonResponse> ordered = new ArrayList<>();
 		for (int i = 0; i < team.size(); i++) {
 			PokemonResponse p = team.get(i);
@@ -830,6 +1074,17 @@ public class LiveBattleService {
 
 	// ---- Battle start ----
 
+	/**
+	 * The format as the host's engine needs it: rules it plays, level, singles or doubles ({@code game_type}), and the
+	 * Pokémon each side brings (an NPC's team is cut on the host, after its AI orders it).
+	 */
+	private static Map<String, Object> formatData(BattleFormats.Format format, List<String> battleRules) {
+		// random_team: the Showdown format whose generator builds both teams on the host ("" = the players' teams).
+		return Map.of("id", format.id(), "name", format.name(), "battle_rules", battleRules,
+				"adjust_level", format.adjustLevel(), "game_type", format.gameType(),
+				"picked_team_size", format.pickedTeamSize(), "random_team", format.randomTeam() ? format.id() : "");
+	}
+
 	private void startBattle(Lobby lobby) {
 		if (lobby.npc != null) {
 			startNpcBattle(lobby);
@@ -837,8 +1092,9 @@ public class LiveBattleService {
 		}
 		UUID inviterUuid = lobby.inviterUuid;
 		UUID inviteeUuid = lobby.inviteeUuid;
-		List<PokemonResponse> inviterTeam = battleTeam(inviterUuid, lobby.inviterSide);
-		List<PokemonResponse> inviteeTeam = battleTeam(inviteeUuid, lobby.inviteeSide);
+		BattleFormats.Format format = format(lobby);
+		List<PokemonResponse> inviterTeam = battleTeam(inviterUuid, lobby.inviterSide, format);
+		List<PokemonResponse> inviteeTeam = battleTeam(inviteeUuid, lobby.inviteeSide, format);
 		if (inviterTeam.isEmpty() || inviteeTeam.isEmpty()) {
 			cancelLobby(lobby, "EMPTY_TEAM", null);
 			return;
@@ -848,14 +1104,12 @@ public class LiveBattleService {
 			cancelLobby(lobby, "TEAM_NOT_ALLOWED", null);
 			return;
 		}
-		BattleFormats.Format format = format(lobby);
 		if (format.pickedTeamSize() > 0) {
 			// 1v1: only the lead (first after battleTeam's reordering) goes into the battle.
 			inviterTeam = inviterTeam.subList(0, Math.min(format.pickedTeamSize(), inviterTeam.size()));
 			inviteeTeam = inviteeTeam.subList(0, Math.min(format.pickedTeamSize(), inviteeTeam.size()));
 		}
-		Map<String, Object> formatData = Map.of("id", format.id(), "name", format.name(),
-				"battle_rules", battleRules(lobby, format), "adjust_level", format.adjustLevel());
+		Map<String, Object> formatData = formatData(format, battleRules(lobby, format));
 		lobbiesByPlayer.remove(inviterUuid);
 		lobbiesByPlayer.remove(inviteeUuid);
 
@@ -943,8 +1197,7 @@ public class LiveBattleService {
 				"opponent_uuid", mirrorUuid, "opponent_name", nameOf(adminUuid) + " (miroir)",
 				"own_team", team, "opponent_team", team,
 				"own_team_source", BattleTeam.GHOST.source().name(), "opponent_team_source", BattleTeam.GHOST.source().name(),
-				"format", Map.of("id", free.id(), "name", free.name(), "battle_rules", free.battleRules(),
-						"adjust_level", free.adjustLevel())));
+				"format", formatData(free, free.battleRules())));
 		view.put("intro", "");
 		sessionRegistry.send(adminUuid, WsMessage.of("BattleSessionStarted", view));
 		ghostRecall.recall(adminUuid, "battle started");
@@ -994,11 +1247,17 @@ public class LiveBattleService {
 		}
 		Lobby lobby = new Lobby(UUID.randomUUID(), playerUuid, npc.uuid());
 		lobby.npc = npc;
+		// A doubles format too (2026-11-27): the NPC's first two Pokémon lead, its AI plays each of them.
 		lobby.formatId = showdown.formats().get(npc.formatId()) != null ? npc.formatId() : BattleFormats.FREE;
 		choose(lobby.inviterSide, playerUuid, choice);
 		lobby.inviteeSide.choice = BattleTeam.GHOST;
 		lobby.inviteeSide.team = new ArrayList<>(npc.team());
-		lobby.inviteeSide.lead = 0;
+		lobby.inviteeSide.resetLeads();
+		if (format(lobby).randomTeam()) {
+			// The player's client sends the player's generated team; the NPC's is generated by the host at the start.
+			lobby.inviterSide.team = List.of();
+			lobby.inviteeSide.team = List.of();
+		}
 		lobby.inviteeSide.ready = true;
 		// What the NPC's admin imposes: its ambiance, its intro with the NPC as the star (a gym leader's on the right).
 		if (npc.ambiance() != null && AMBIANCE_ID.matcher(npc.ambiance()).matches()) {
@@ -1032,14 +1291,14 @@ public class LiveBattleService {
 	private void startNpcBattle(Lobby lobby) {
 		UUID playerUuid = lobby.inviterUuid;
 		NpcOpponent npc = lobby.npc;
-		List<PokemonResponse> team = battleTeam(playerUuid, lobby.inviterSide);
+		BattleFormats.Format format = format(lobby);
+		List<PokemonResponse> team = battleTeam(playerUuid, lobby.inviterSide, format);
 		lobbiesByPlayer.remove(playerUuid);
 		if (team.isEmpty()) {
 			cancelLobby(lobby, "EMPTY_TEAM", null);
 			return;
 		}
-		BattleFormats.Format format = format(lobby);
-		List<PokemonResponse> npcTeam = npc.team();
+		List<PokemonResponse> npcTeam = format.randomTeam() ? List.of() : npc.team();
 		if (format.pickedTeamSize() > 0) {
 			team = team.subList(0, Math.min(format.pickedTeamSize(), team.size()));
 		}
@@ -1053,8 +1312,7 @@ public class LiveBattleService {
 				"opponent_uuid", npc.uuid(), "opponent_name", npc.name(),
 				"own_team", team, "opponent_team", npcTeam,
 				"own_team_source", lobby.inviterSide.choice.source().name(), "opponent_team_source", BattleTeam.GHOST.source().name(),
-				"format", Map.of("id", format.id(), "name", format.name(), "battle_rules", battleRules(lobby, format),
-						"adjust_level", format.adjustLevel())));
+				"format", formatData(format, battleRules(lobby, format))));
 		view.put("field", lobby.field);
 		view.put("intro", lobby.intro);
 		if (lobby.introBy != null) {
@@ -1178,8 +1436,8 @@ public class LiveBattleService {
 		WsMessage field = WsMessage.of("BattleFieldPacket", packet);
 		if (target == null) {
 			refreshViewers(battle);
-			battle.spectators.forEach(spectator -> sessionRegistry.send(spectator, message));
-			battle.viewers.forEach(viewer -> sessionRegistry.send(viewer, field));
+			sessionRegistry.sendAll(battle.spectators, message);
+			sessionRegistry.sendAll(battle.viewers, field);
 			return;
 		}
 		battle.spectators.stream().filter(spectator -> spectator.toString().equals(target.toString())).findFirst()
@@ -1433,7 +1691,7 @@ public class LiveBattleService {
 		}
 		battle.spectators.clear();
 		WsMessage fieldEnded = WsMessage.of("BattleFieldEnded", Map.of("battle_uuid", battle.uuid, "reason", reason));
-		battle.viewers.forEach(viewer -> sessionRegistry.send(viewer, fieldEnded));
+		sessionRegistry.sendAll(battle.viewers, fieldEnded);
 		battle.viewers.clear();
 		if (battle.tournamentMatch != null && tournamentHook != null) {
 			tournamentHook.onGameEnded(battle.tournamentMatch, winnerUuid, reason);

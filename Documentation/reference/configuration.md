@@ -20,6 +20,9 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 | `LOGGING_ENABLED` | non | `true` | Un fichier de log par démarrage dans `log/` |
 | `PHANTASMON_HUB_SCHEMATICS_DIR` | non | `hub_schematics` | Dossier des constructions des hubs (D-34, D-35), relatif au dossier de lancement |
 | `BDD_DOCKER_PORT` | non | `5433` | Utilisée **uniquement** par `docker-compose.yml` (port publié sur `127.0.0.1`) |
+| `PHANTASMON_DEPLOY_HOST` | pour déployer | — | `utilisateur@hôte` visé par `scripts/deploy-ubuntu.sh` ; le backend ne la lit pas |
+| `PHANTASMON_DOWNLOADS_SHARE_BASE` | non | — | Adresse du partage des téléchargements, lue par le module Phantasmon Events (voir `Phantasmon-Events/Documentation/backend-reference.md`) |
+| `PHANTASMON_MIRROR_SERVER_TOKEN` | non | — | Jeton du serveur dédié des hubs miroirs, lu par le module Phantasmon Events ; c'est un secret |
 
 `JWT_SECRET` et `BDD_PASSWORD` sont des secrets : ne jamais les commiter, les afficher ou les journaliser.
 
@@ -45,6 +48,7 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 | `phantasmon.presence.sweep-interval-ms` | `10000` | Période du balayage TTL |
 | `phantasmon.trade.invite-ttl` | `PT60S` | Expiration d'une invitation d'échange |
 | `phantasmon.battle.invite-ttl` | `PT60S` | Expiration d'une invitation de combat |
+| `phantasmon.battle.lobby-timer` | `PT150S` | Chrono du lobby de combat, une fois lancé par un joueur : celui qui n'est pas prêt à la fin part avec son premier Pokémon |
 | `phantasmon.hub.capacity` | `50` | Joueurs simultanés **par hub** ; au-delà `ERROR_HUB_FULL`. La taille de chaque hub est en base (`hubs`, D-35), plus en propriété |
 | `phantasmon.hub.schematics-dir` | `${PHANTASMON_HUB_SCHEMATICS_DIR:hub_schematics}` | Dossier des constructions des hubs (D-34, D-35) : un sous-dossier `hub_<nom>/` par hub (créé avec le hub), **au plus un** `.schem` / `.litematic` de la taille du hub ; plusieurs fichiers, fichier illisible ou mauvaise taille : le backend refuse de démarrer |
 

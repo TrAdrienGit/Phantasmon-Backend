@@ -52,7 +52,7 @@ class TeamValidatorTest {
 		for (String id : BattleFormats.OFFERED) {
 			assertThat(formats.get(id)).as(id).isNotNull();
 		}
-		assertThat(formats.offered()).hasSize(20);
+		assertThat(formats.offered()).hasSize(53);
 		assertThat(formats.get("gen9nationaldex").name()).isEqualTo("[Gen 9] National Dex");
 	}
 
@@ -129,5 +129,174 @@ class TeamValidatorTest {
 		assertThat(issues.get(2)).as("Garchomp-Mega is ND OU").isEmpty();
 		assertThat(check("gen9nationaldexubers", mon("lucario", "lucarionite", "aurasphere")).get(0)).isEmpty();
 	}
-}
 
+	private static TeamValidator.Member form(String species, String form, String item) {
+		return new TeamValidator.Member(species, form, "pressure", item, List.of("protect"), null);
+	}
+
+	@Test
+	void newMegaStonesAreLegalInChampionsFormatsAndFreeButNotInSmogonFormats() {
+		var champions = validator.validate(formats.get("gen9championsou"),
+				List.of(mon("clefable", "clefablite"), form("meowstic", "f", "meowsticite")));
+		assertThat(champions).allMatch(List::isEmpty);
+		assertThat(check(BattleFormats.FREE, mon("clefable", "clefablite"), form("meowstic", "f", "meowsticite")))
+				.allMatch(List::isEmpty);
+		for (String format : List.of("gen9ou", "gen9nationaldex", "gen9anythinggoes")) {
+			var issues = check(format, mon("clefable", "clefablite"), form("meowstic", "f", "meowsticite"));
+			assertThat(issues.get(0)).as(format).contains(new TeamValidator.Issue("NONSTANDARD", "Clefablite"));
+			assertThat(issues.get(1)).as(format).contains(new TeamValidator.Issue("NONSTANDARD", "Meowsticite"));
+		}
+	}
+
+	@Test
+	void aMegaStoneOnlyGoesToItsOwnSpecies() {
+		var champions = formats.get("gen9championsou");
+		assertThat(champions).isNotNull();
+		assertThat(validator.validate(champions, List.of(mon("pikachu", "clefablite"))).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Clefablite"));
+		assertThat(check("gen9nationaldex", mon("pikachu", "garchompite")).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Garchompite"));
+		assertThat(check("gen9nationaldex", mon("garchomp", "garchompite")).get(0)).isEmpty();
+	}
+
+	@Test
+	void championsFormatsAreOfferedWithChampionsOwnRules() {
+		BattleFormats.Format ou = formats.get("gen9championsou");
+		assertThat(ou).isNotNull();
+		assertThat(ou.champions()).isTrue();
+		assertThat(ou.adjustLevel()).isEqualTo(50); // Champions' Standard AG: Adjust Level = 50
+		assertThat(ou.battleRules()).contains("Terastal Clause");
+		assertThat(formats.get("gen9championsuu")).isNotNull();
+		assertThat(formats.get("gen9championsnationaldex")).isNotNull();
+		assertThat(formats.offered()).extracting(BattleFormats.Format::id).contains("gen9championsou");
+	}
+
+	@Test
+	void championsFormatsUseChampionsListsOfPokemonAndItems() {
+		// Bulbasaur and the Ability Shield are not in Champions, but are in Gen 9.
+		assertThat(check("gen9championsou", mon("bulbasaur", null)).get(0))
+				.contains(new TeamValidator.Issue("NONSTANDARD", "Bulbasaur"));
+		assertThat(check("gen9championsou", mon("garchomp", "abilityshield")).get(0))
+				.contains(new TeamValidator.Issue("NONSTANDARD", "Ability Shield"));
+		assertThat(check("gen9ou", mon("garchomp", "abilityshield")).get(0)).isEmpty();
+	}
+
+	@Test
+	void championsFormatsHaveTheItemClauseAndNoTerastallization() {
+		var issues = check("gen9championsou", mon("garchomp", "leftovers"), mon("dragonite", "leftovers"));
+		assertThat(issues.get(0)).isEmpty();
+		assertThat(issues.get(1)).contains(new TeamValidator.Issue("CLAUSE", "Item Clause"));
+		assertThat(check("gen9ou", mon("garchomp", "leftovers"), mon("dragonite", "leftovers"))).allMatch(List::isEmpty);
+		assertThat(check("gen9championsou", preTera("garchomp", null)).get(0))
+				.contains(new TeamValidator.Issue("CLAUSE", "Terastal Clause"));
+	}
+
+	@Test
+	void doublesFormatsAreOfferedAsDoubles() {
+		for (String id : List.of("gen9doublesou", "gen9doublesubers", "gen9doublesuu", "gen9nationaldexdoubles",
+				"gen9championsdoubles")) {
+			assertThat(formats.get(id).doubles()).as(id).isTrue();
+			assertThat(formats.get(id).activeCount()).isEqualTo(2);
+		}
+		assertThat(formats.get("gen9ou").doubles()).isFalse();
+		assertThat(formats.get(BattleFormats.FREE).gameType()).isEqualTo(BattleFormats.SINGLES);
+		assertThat(formats.get("gen9championsdoubles").champions()).isTrue();
+	}
+
+	@Test
+	void vgcPicksFourOfSixAtLevelFiftyWithoutRestrictedOrMythical() {
+		BattleFormats.Format vgc = formats.get("gen9championsvgc2026regmc");
+		assertThat(vgc.doubles()).isTrue();
+		assertThat(vgc.pickedTeamSize()).isEqualTo(4);
+		assertThat(vgc.adjustLevel()).isEqualTo(50);
+		assertThat(formats.get("gen9championsdoubles").pickedTeamSize()).isZero();
+		assertThat(formats.get("gen9doublesou").pickedTeamSize()).isZero();
+		assertThat(check("gen9championsvgc2026regmc", mon("mewtwo", null, "protect")).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Mewtwo"));
+		assertThat(check("gen9championsvgc2026regmc", mon("mew", null, "protect")).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Mew"));
+	}
+
+	@Test
+	void restrictedFormatsAllowTheirLimitOfRestrictedLegendaries() {
+		BattleFormats.Format regG = formats.get("gen9vgc2024regg");
+		assertThat(regG.adjustLevel()).isEqualTo(50); // "!! Adjust Level = 50" overrides Flat Rules' level-down
+		assertThat(check("gen9vgc2024regg", mon("koraidon", null, "protect")).get(0)).isEmpty();
+		var two = check("gen9vgc2024regg", mon("koraidon", null, "protect"), mon("miraidon", null, "protect"));
+		assertThat(two.get(0)).isEmpty();
+		assertThat(two.get(1)).contains(new TeamValidator.Issue("CLAUSE", "Limit One Restricted"));
+		assertThat(check("gen9vgc2025regi", mon("koraidon", null, "protect"), mon("miraidon", null, "protect")).get(1)).isEmpty();
+		assertThat(check("gen9vgc2024regg", mon("mew", null, "protect")).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Mew"));
+	}
+
+	@Test
+	void bssPicksThreeOfSixInSingles() {
+		BattleFormats.Format bss = formats.get("gen9bssregi");
+		assertThat(bss.doubles()).isFalse();
+		assertThat(bss.pickedTeamSize()).isEqualTo(3);
+		assertThat(bss.adjustLevel()).isEqualTo(50);
+	}
+
+	@Test
+	void randomFormatsCheckNoTeam() {
+		BattleFormats.Format random = formats.get("gen9randombattle");
+		assertThat(random.randomTeam()).isTrue();
+		assertThat(random.team()).isEqualTo("random");
+		assertThat(random.adjustLevel()).isZero();
+		assertThat(random.column()).isEqualTo(BattleFormats.Column.RANDOM);
+		assertThat(formats.get("gen9doubleshackmonscup").team()).isEqualTo("randomHC");
+		assertThat(formats.get("gen9doubleshackmonscup").doubles()).isTrue();
+		assertThat(check("gen9randombattle", mon("arceus", null, "tackle")).get(0)).isEmpty();
+	}
+
+	@Test
+	void otherMetagameClauses() {
+		// Same Color: Pikachu (yellow) and Bulbasaur (green) cannot team up.
+		var color = check("gen9monocolor", mon("pikachu", null, "tackle"), mon("raichu", null, "tackle"), mon("bulbasaur", null, "tackle"));
+		assertThat(color.get(2)).contains(new TeamValidator.Issue("CLAUSE", "Same Color Clause"));
+		assertThat(color.get(0)).doesNotContain(new TeamValidator.Issue("CLAUSE", "Same Color Clause"));
+		var letter = check("gen9nationaldexmonoletter", mon("pikachu", null, "tackle"), mon("pidgey", null, "tackle"), mon("eevee", null, "tackle"));
+		assertThat(letter.get(2)).contains(new TeamValidator.Issue("CLAUSE", "Same Letter Clause"));
+		assertThat(check("gen9nfe", mon("venusaur", null, "tackle")).get(0))
+				.contains(new TeamValidator.Issue("CLAUSE", "Not Fully Evolved"));
+		assertThat(check("gen9nfe", mon("ivysaur", null, "tackle")).get(0))
+				.doesNotContain(new TeamValidator.Issue("CLAUSE", "Not Fully Evolved"));
+		// Ability Clause = 1 in AAA: two Pokémon with Pressure.
+		assertThat(check("gen9almostanyability", mon("pikachu", null, "tackle"), mon("eevee", null, "tackle")).get(1))
+				.contains(new TeamValidator.Issue("CLAUSE", "Ability Clause"));
+	}
+
+	@Test
+	void catalogueColumnsAndNationalDexFirst() {
+		assertThat(formats.get("gen9nationaldex").column()).isEqualTo(BattleFormats.Column.SINGLES);
+		assertThat(formats.get("gen9nationaldex").natDex()).isTrue();
+		assertThat(formats.get("gen9ou").natDex()).isFalse();
+		assertThat(formats.get("gen9nationaldexdoubles").column()).isEqualTo(BattleFormats.Column.DOUBLES);
+		assertThat(formats.get(BattleFormats.FREE).column()).isEqualTo(BattleFormats.Column.OTHER);
+		assertThat(formats.get("gen9stabmons").column()).isEqualTo(BattleFormats.Column.OTHER);
+		assertThat(BattleFormats.OFFERED.get(0)).isEqualTo("gen9nationaldex");
+	}
+
+	@Test
+	void doublesFormatsBanByDoublesTiers() {
+		// Sneasler: Uber in singles, DOU in doubles.
+		assertThat(check("gen9doublesou", mon("sneasler", null, "protect")).get(0)).isEmpty();
+		assertThat(check("gen9doublesuu", mon("sneasler", null, "protect")).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Sneasler"));
+		assertThat(check("gen9doublesou", mon("mewtwo", null, "protect")).get(0))
+				.contains(new TeamValidator.Issue("BANNED", "Mewtwo"));
+		assertThat(check("gen9doublesubers", mon("mewtwo", null, "protect")).get(0)).isEmpty();
+	}
+
+	@Test
+	void gravitySleepClauseFlagsGravityWithAnInaccurateSleepMove() {
+		var issues = check("gen9doublesou", mon("bronzong", null, "gravity"), mon("amoonguss", null, "sleeppowder"),
+				mon("garchomp", null, "protect"));
+		assertThat(issues.get(0)).contains(new TeamValidator.Issue("CLAUSE", "Gravity Sleep Clause"));
+		assertThat(issues.get(1)).contains(new TeamValidator.Issue("CLAUSE", "Gravity Sleep Clause"));
+		assertThat(issues.get(2)).isEmpty();
+		assertThat(check("gen9doublesubers", mon("bronzong", null, "gravity"), mon("amoonguss", null, "sleeppowder")))
+				.as("Doubles Ubers lifts the clause").allMatch(List::isEmpty);
+	}
+}

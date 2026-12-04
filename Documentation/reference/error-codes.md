@@ -94,8 +94,18 @@ Canaux : **REST**, **WS** (`Error`), **WS-T** (`TradeSessionError` ou `reason` d
 | `ERROR_ADMIN_REQUIRED` | 403 | REST | Requête d'administration par un non-admin | `phantasmon.admin.error.required` |
 | `ERROR_PLAYER_NOT_FOUND` | 404 | REST | Aucun joueur Phantasmon de ce pseudo (admin) | `phantasmon.admin.error.player_not_found` |
 | `ERROR_ADMIN_NOTHING_TO_STOP` | 404 | REST | Le joueur n'est ni en combat ni dans un lobby | `phantasmon.admin.error.nothing_to_stop` |
+| `ERROR_ADMIN_NAME_INVALID` | 400 | REST | `POST /admin/admins` : pas un pseudo Minecraft (3 à 16 lettres, chiffres ou `_`) | `phantasmon.admin.error.name_invalid` |
+| `ERROR_ADMIN_ALREADY` | 409 | REST | `POST /admin/admins` : ce pseudo est déjà admin | `phantasmon.admin.error.already` |
+| `ERROR_ADMIN_NOT_FOUND` | 404 | REST | `DELETE /admin/admins/{name}` : ce pseudo n'est pas admin | `phantasmon.admin.error.not_found` |
+| `ERROR_ADMIN_SELF` | 409 | REST | Un admin ne peut pas se retirer lui-même de la liste | `phantasmon.admin.error.self` |
+| `ERROR_ADMIN_FILE` | 500 | REST | Fichier des admins illisible ou impossible à écrire | `phantasmon.admin.error.file` |
 | `ERROR_BATTLE_TEAM_NOT_ALLOWED` | — | WS-B | « Prêt » alors que son équipe enfreint le format choisi | `phantasmon.battle.error.team_not_allowed` |
-| `ERROR_BATTLE_UNKNOWN_FORMAT` | — | WS-B | Format de combat inconnu | `phantasmon.battle.error.unknown_format` |
+| `ERROR_BATTLE_UNKNOWN_FORMAT` | — / 400 | WS-B, REST | Format de combat inconnu (lobby, ou `format_id` de `POST /battles/validate`) | `phantasmon.battle.error.unknown_format` |
+| `ERROR_BATTLE_FORMAT_LOCKED` | — | WS-B | Changer le format d'un lobby de tournoi ou de dresseur PNJ, où il est imposé | `phantasmon.battle.error.format_locked` |
+| `ERROR_BATTLE_FIELD_LOCKED` | — | WS-B | Changer le terrain d'un lobby où il est imposé (tournoi, ou terrain fixé) | `phantasmon.battle.error.field_locked` |
+| `ERROR_BATTLE_FIELD_NOT_ALLOWED` | — | WS-B | Poser un terrain que le joueur n'a pas le droit d'utiliser | `phantasmon.battle.error.field_not_allowed` |
+| `ERROR_BATTLE_TOURNAMENT_PAIRED` | — | WS-B | Inviter quelqu'un d'autre que son adversaire de tournoi appairé | `phantasmon.battle.error.tournament_paired` |
+| `ERROR_BATTLE_PARTNER_IN_TOURNAMENT` | — | WS-B | Inviter un joueur appairé à un autre adversaire de tournoi | `phantasmon.battle.error.partner_in_tournament` |
 | `ERROR_BATTLE_LOBBY_NOT_FOUND` | — | WS-B | Action de lobby hors lobby ou mauvais `lobby_uuid` | `phantasmon.battle.error.lobby_not_found` |
 | `ERROR_BATTLE_INVALID_PARTY` | — | WS-B | Copie d'équipe Cobblemon refusée : `team` inconnu, 0 ou plus de 6 membres, champ manquant ou trop long, IV/EV illégaux, UUID en double | `phantasmon.battle.error.invalid_party` |
 | `ERROR_BATTLE_NOT_IN_BATTLE` | — | WS-B | Action hors combat ou mauvais `battle_uuid` (ignoré silencieusement par le client) | `phantasmon.battle.error.not_battling` |
@@ -115,6 +125,7 @@ Les codes marqués « — » côté client concernent des routes REST que le cli
 | `ERROR_HUB_ANCHOR_NOT_FOUND` | 404 | REST, WS | Anchor inconnu | `phantasmon.hub.error.anchor_not_found` |
 | `ERROR_HUB_ANCHOR_FORBIDDEN` | 403 | REST | Suppression par un autre que le créateur ou un admin | `phantasmon.hub.error.anchor_forbidden` |
 | `ERROR_HUB_ANCHOR_WRONG_SERVER` | — | WS | `HubJoin` sans présence, ou par un Anchor d'un autre serveur ou d'une autre dimension (D-30) | `phantasmon.hub.error.anchor_wrong_server` |
+| `ERROR_HUB_ANCHOR_ROLE` | 400 | REST | Rôle d'Anchor autre que `NORMAL` demandé pour un hub classique (D-35) | `phantasmon.hub.error.anchor_role` |
 | `ERROR_HUB_FULL` | — | WS | Ce hub compte déjà `details.capacity` joueurs (50 par hub ; `details.hub`) | `phantasmon.hub.error.full` |
 | `ERROR_HUB_NOT_JOINED` | — | WS | `HubMove` / `HubChat` / `HubVoiceState` hors du Hub | `phantasmon.hub.error.not_joined` |
 | `ERROR_HUB_OUT_OF_BOUNDS` | — | WS | `HubMove` hors de la zone du hub (\|x\| > largeur / 2, \|z\| > longueur / 2) ou `y_offset` hors de 0 à la hauteur (`details.half_size_x`, `half_size_z`, `height`) | `phantasmon.hub.error.out_of_bounds` |
@@ -140,6 +151,18 @@ Les codes marqués « — » côté client concernent des routes REST que le cli
 | `ERROR_REWARD_INVALID` | 400 | REST | Récompense mal formée (`details.field` : `kind`, `value`, `species`) | `phantasmon.rewards.error.invalid` |
 | `ERROR_REWARD_DUPLICATE` | 409 | REST | Le joueur a déjà cette récompense (même type, même valeur, même espèce) | `phantasmon.rewards.error.duplicate` |
 | `ERROR_REWARD_NOT_FOUND` | 404 | REST | Récompense inconnue (déjà retirée) | `phantasmon.rewards.error.not_found` |
+| `ERROR_REPLAY_NOT_FOUND` | 404 | REST | Replay ou entrée absent des listes de l'appelant | `phantasmon.replay.error.not_found` |
+| `ERROR_REPLAY_INVALID` | 400 | REST | Replay ou modification mal formé (`details.field`) | `phantasmon.replay.error.invalid` |
+| `ERROR_REPLAY_TOO_LARGE` | 413 | REST | Enregistrement de plus de 4 Mio (`details.max_bytes`) | — (envoi automatique, journalisé) |
+| `ERROR_REPLAY_BATTLE_NOT_FOUND` | 404 | REST | `POST /replays` : combat inconnu | — (envoi automatique, journalisé) |
+| `ERROR_REPLAY_BATTLE_NOT_OVER` | 409 | REST | `POST /replays` : le combat n'est pas fini | — (le client réessaie plus tard) |
+| `ERROR_REPLAY_NOT_ALLOWED` | 400 | REST | `POST /replays` : combat solo ou contre un PNJ, pas enregistré | — (envoi automatique, journalisé) |
+| `ERROR_REPLAY_DUPLICATE` | 409 | REST | `POST /replays` : ce combat a déjà son replay | — (le client oublie son envoi en attente) |
+| `ERROR_REPLAY_PLAYER_UNKNOWN` | 404 | REST | Partage : aucun joueur Phantasmon de ce pseudo | `phantasmon.replay.error.player_unknown` |
+| `ERROR_REPLAY_SHARE_SELF` | 400 | REST | Partage avec soi-même | `phantasmon.replay.error.share_self` |
+| `ERROR_REPLAY_ALREADY_OWNED` | 409 | REST | Ce joueur a déjà ce replay (`details.name`) | `phantasmon.replay.error.already_owned` |
+| `ERROR_REPLAY_SHARE_LIMIT` | 429 | REST | Plus de 20 partages en 24 h (`details.limit`) | `phantasmon.replay.error.share_limit` |
+| `ERROR_REPLAY_FAVOURITE_LIMIT` | 409 | REST | Déjà 50 favoris dans cette liste (`details.limit`) | `phantasmon.replay.error.favourite_limit` |
 | `ERROR_HUB_SCHEMATIC_KIND` | 400 | REST | Schematic envoyé à un hub d'add-on (seuls les hubs classiques en reçoivent) | `phantasmon.hub.error.schematic_kind` |
 | `ERROR_HUB_SCHEMATIC_NAME` | 400 | REST | Nom de fichier refusé (caractères, extension `.schem` / `.litematic`) | `phantasmon.hub.error.schematic_name` |
 | `ERROR_HUB_SCHEMATIC_TOO_LARGE` | 413 | REST | Schematic vide ou de plus de 16 Mio | `phantasmon.hub.error.schematic_too_large` |
