@@ -6,6 +6,9 @@
 > **Statut** : décisions validées le 2026-11-29 (toutes les propositions retenues, section 9). R1 (enregistrement et
 > stockage) codé et vérifié en jeu le 2026-11-29 ; R2 (menu Replays, touche K) validé en jeu le 2026-11-30 ;
 > R3 (lecteur de base) validé en jeu le 2026-11-30 ; R4 (contrôles, terrain aplani, équipes Battle Extras, barre au style du PC) validé en jeu le 2026-11-30 ; R5 (finitions) validé en jeu le 2026-12-01. Fonctionnalité terminée.
+>
+> **Note d'implémentation (2026-12-06)** : la touche K est supprimée ; le menu Replays s'ouvre par l'onglet
+> **Replays** du menu Phantasmon (touche H), Échap y ramène, H ou la croix ferment tout.
 
 ## 1. Ce que veut le joueur
 

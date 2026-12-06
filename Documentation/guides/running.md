@@ -65,7 +65,7 @@ Sous PowerShell : `.\gradlew.bat bootRun --continuous`.
 
 ```bash
 ./gradlew bootJar
-java -jar build/libs/phantasmon-backend-0.1.0.jar
+java -jar build/libs/phantasmon-backend-<version>.jar   # <version> : celle de build.gradle ; pas le -plain.jar
 ```
 
 Utiliser le jar **sans** suffixe `-plain` (le `-plain.jar` ne contient pas les dépendances). Hors du répertoire du
@@ -75,7 +75,7 @@ projet, aucun `.env` n'est lu : passer de vraies variables d'environnement.
 $env:BDD_USER = "phantasmon_agent"
 $env:BDD_PASSWORD = "..."
 $env:JWT_SECRET = "..."
-java -jar phantasmon-backend-0.1.0.jar
+java -jar phantasmon-backend-<version>.jar
 ```
 
 Ce mode a été vérifié sans `.env` présent, avec uniquement des variables d'environnement.
@@ -114,7 +114,7 @@ Sauvegardes régulières (base native ou conteneur, détection automatique) : `s
 curl http://localhost:8080/health
 # {"status":"UP","database":"UP"}
 curl http://localhost:8080/version
-# {"current_version":"0.1.0","min_supported_version":"0.1.0"}
+# {"current_version":"0.2.0","min_supported_version":"0.1.0","addons":{}}   (addons : modules chargés, D-41)
 ```
 
 Pour un essai complet, utiliser le mod client (la connexion exige un vrai compte Minecraft).

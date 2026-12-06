@@ -20,7 +20,7 @@ info:
     dans le fichier `admins.txt` du backend. Les routes `/admin/*` (hors `/admin/me`) lui sont
     réservées (403 ERROR_ADMIN_REQUIRED) ; il peut aussi lire et modifier le PC de n'importe quel
     joueur avec les routes Pokémon habituelles.
-  version: 0.1.0
+  version: 0.2.0
   license:
     name: GPL-3.0
     url: https://www.gnu.org/licenses/gpl-3.0.html
@@ -77,7 +77,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  current_version: { type: string, example: "0.1.0" }
+                  current_version: { type: string, example: "0.2.0" }
                   min_supported_version: { type: string, example: "0.1.0" }
 
   /auth/challenge:

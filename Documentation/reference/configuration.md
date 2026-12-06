@@ -1,7 +1,7 @@
 # Configuration du backend
 
 > Source : `src/main/resources/application.properties`, `.env.template`, `docker-compose.yml`.
-> Vérifié le 2026-10-03. Toute nouvelle propriété ou variable met à jour ce fichier et
+> Vérifié le 2026-12-07 contre le code. Toute nouvelle propriété ou variable met à jour ce fichier et
 > [`guides/running.md`](../guides/running.md).
 
 ## 1. Variables d'environnement
@@ -21,6 +21,9 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 | `PHANTASMON_HUB_SCHEMATICS_DIR` | non | `hub_schematics` | Dossier des constructions des hubs (D-34, D-35), relatif au dossier de lancement |
 | `BDD_DOCKER_PORT` | non | `5433` | Utilisée **uniquement** par `docker-compose.yml` (port publié sur `127.0.0.1`) |
 | `PHANTASMON_DEPLOY_HOST` | pour déployer | — | `utilisateur@hôte` visé par `scripts/deploy-ubuntu.sh` ; le backend ne la lit pas |
+| `PHANTASMON_OLD_HOST` | pour migrer | — | `utilisateur@hôte` du serveur que l'on quitte, lu seulement par `scripts/oracle/migrate-from-server-linux.sh` ([`deploying-oracle.md`](../guides/deploying-oracle.md) §5) ; le backend ne la lit pas |
+| `PHANTASMON_SHOWDOWN_UPDATE` | non | `true` | Voir `phantasmon.showdown.update-on-start` (dernier tableau) |
+| `PHANTASMON_SHOWDOWN_CACHE_DIR` | non | `showdown-data` | Voir `phantasmon.showdown.cache-dir` (dernier tableau) |
 | `PHANTASMON_DOWNLOADS_SHARE_BASE` | non | — | Adresse du partage des téléchargements, lue par le module Phantasmon Events (voir `Phantasmon-Events/Documentation/backend-reference.md`) |
 | `PHANTASMON_MIRROR_SERVER_TOKEN` | non | — | Jeton du serveur dédié des hubs miroirs, lu par le module Phantasmon Events ; c'est un secret |
 
@@ -30,8 +33,11 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 
 | Propriété | Valeur | Rôle |
 |---|---|---|
+| `spring.application.name` | `phantasmon-backend` | |
 | `spring.datasource.url` | `jdbc:postgresql://${BDD_HOST}:${BDD_PORT}/${BDD_NAME}` | Connexion |
+| `spring.datasource.username` / `password` | `${BDD_USER}` / `${BDD_PASSWORD}` | |
 | `spring.jpa.hibernate.ddl-auto` | `none` | Le schéma est géré uniquement par Flyway |
+| `spring.flyway.ignore-migration-patterns` | `*:missing` | D-41 : V18-V19 et V22-V24 sont passées dans les migrations du module Events ; le cœur ignore leur trace dans l'historique des bases qui les avaient appliquées |
 | `spring.jpa.open-in-view` | `false` | |
 | `spring.jpa.properties.hibernate.jdbc.time_zone` | `UTC` | |
 | `spring.jackson.property-naming-strategy` | `SNAKE_CASE` | Noms de champs JSON de toute l'API |
@@ -42,7 +48,7 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 | `phantasmon.logging.enabled` | `${LOGGING_ENABLED:true}` | |
 | `phantasmon.logging.directory` | `log` | Relatif au répertoire de lancement |
 | `phantasmon.logging.max-total-bytes` | `5368709120` (5 Gio) | Plafond du dossier de logs |
-| `phantasmon.version.current` | `0.1.0` | Renvoyée par `GET /version` |
+| `phantasmon.version.current` | `0.2.0` | Renvoyée par `GET /version` |
 | `phantasmon.version.min-supported` | `0.1.0` | En dessous, le client refuse de se connecter |
 | `phantasmon.presence.ttl` | `PT30S` | Délai sans heartbeat avant retrait de la présence |
 | `phantasmon.presence.sweep-interval-ms` | `10000` | Période du balayage TTL |
@@ -56,12 +62,28 @@ Constantes du code (non configurables) : chrono de combat 90 s (`LiveBattleServi
 maximale d'un message WebSocket 1 Mio, 16 boîtes × 30 cases, équipe de 6, rétention des logs vérifiée toutes les
 heures. Le port HTTP est celui de Spring Boot par défaut (8080), modifiable avec `server.port`.
 
+### Performances (audit du 2026-11-26)
+
+Réglages issus de [`project/audit-performance.md`](../project/audit-performance.md), pour une petite machine.
+
+| Propriété | Valeur | Rôle |
+|---|---|---|
+| `server.compression.enabled` | `true` | Compression des réponses JSON et des pages web |
+| `server.compression.mime-types` | `application/json,text/html,text/css,application/javascript,text/plain` | Les schematics (`application/octet-stream`, déjà en gzip) ne sont pas recompressés |
+| `server.compression.min-response-size` | `2KB` | |
+| `server.tomcat.threads.max` / `min-spare` | `64` / `4` | 200 / 10 par défaut dans Spring Boot |
+| `spring.datasource.hikari.maximum-pool-size` / `minimum-idle` | `8` / `2` | Connexions PostgreSQL (10 par défaut) |
+| `spring.jpa.properties.hibernate.query.plan_cache_max_size` | `256` | Cache des plans de requêtes (2048 par défaut) |
+| `spring.jpa.properties.hibernate.query.in_clause_parameter_padding` | `true` | Listes `IN` complétées à une puissance de deux, pour partager les plans |
+| `spring.jpa.properties.hibernate.jdbc.batch_size` | `32` | Insertions et mises à jour groupées |
+| `spring.jpa.properties.hibernate.order_inserts` / `order_updates` | `true` / `true` | |
+
 ## 3. Surcharger une propriété
 
 Toute propriété peut être surchargée au lancement, sans modifier le fichier :
 
 ```bash
-java -jar build/libs/phantasmon-backend-0.1.0.jar --phantasmon.jwt.access-ttl=PT3M --server.port=8081
+java -jar build/libs/phantasmon-backend-<version>.jar --phantasmon.jwt.access-ttl=PT3M --server.port=8081
 ```
 
 Exemples utiles pour les tests manuels : raccourcir `phantasmon.jwt.access-ttl` (garder au moins `PT3M`, le client

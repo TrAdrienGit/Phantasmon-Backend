@@ -1,6 +1,7 @@
 # Audit de performance du backend (2026-11-26)
 
-Branche `migration-oracle` (Phantasmon-Backend et Phantasmon-Events). Objectif : moins de RAM, moins de latence, avant de
+Branche `migration-oracle` (Phantasmon-Backend et Phantasmon-Events) ; celle du Backend est fusionnée dans `main`
+depuis le 2026-12-04. Objectif : moins de RAM, moins de latence, avant de
 passer sur une petite machine Oracle ([`../guides/deploying-oracle.md`](../guides/deploying-oracle.md)).
 
 ## Mesures de départ (server-linux, 2026-11-26)

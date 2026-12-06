@@ -3,7 +3,7 @@
 > **Document miroir** : identique dans `Phantasmon-Backend/Documentation/project/` et
 > `Phantasmon-Client/Documentation/project/`. Toute modification doit être reportée dans les deux.
 >
-> **État au 2026-12-01.** À mettre à jour à chaque fin de phase, fonctionnalité livrée ou limite découverte.
+> **État au 2026-12-07.** À mettre à jour à chaque fin de phase, fonctionnalité livrée ou limite découverte.
 
 ## 1. Avancement par phase
 
@@ -39,8 +39,8 @@ validés en jeu le 2026-10-07.**
 **2026-12-01 — Dépôts publics sans information personnelle** (déployé et validé le 2026-12-01). Noms, adresses et chemins remplacés par le pseudo et des valeurs d'exemple. La cible du déploiement et l'adresse du partage de téléchargements se règlent dans le `.env` du Backend. Les commentaires des migrations déjà appliquées restent tels quels.
 
 **Découpage en mods (depuis le 2026-10-29).** La mise en scène des combats est le mod **Cobblemon Battle Showtime**
-(D-37, D-40), dont Phantasmon dépend (`>=1.0.0 <2.0.0`). **Phantasmon Events** est un add-on qui dépend de Phantasmon
-(`>=0.1.0 <0.2.0`). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
+(D-37, D-40), dont Phantasmon dépend (`>=1.7.39 <2.0.0`). **Phantasmon Events** est un add-on qui dépend de Phantasmon
+(`>=0.2.0 <0.3.0` depuis la version 0.2.0, BUG-12 résolu). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
 ses points d'extension (`addon`) et charge le module `Phantasmon-Events/backend` depuis son dossier `addons/` ;
 sans lui, Phantasmon tourne seul. Les IA des PNJ sont dans le mod Events.
 **Depuis le 2026-11-10, les tests se font sans Events** : backend déployé avec `--no-events`, clients
@@ -64,7 +64,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 - Lobby de combat : choix de l'intro, panneau de scène (préréglages, stades, ambiances de Showtime), choix du terrain
   (League Reborn, par les extensions Showdown), format, intro et ambiance verrouillés pour les matchs de tournoi et
   les PNJ d'événement.
-- Compatibilité LeagueWay (touche du PC sur **U**), objets tenus virtuels ouverts aux add-ons (`VirtualItems`).
+- Compatibilité LeagueWay (touche du PC sur **U** ; plus de touche par défaut depuis le 2026-12-06, D-43), objets tenus virtuels ouverts aux add-ons (`VirtualItems`).
 - Spectateurs (2026-11-22) : la caméra filme du côté de l'hôte, un combat rejoint en cours montre ses Pokémon déjà
   sortis, le bouton Retour de Cobblemon termine bien le spectacle ; les combats vus de loin gardent l'ambiance de
   leur terrain.
@@ -81,11 +81,24 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
   jeu.
 - Lobby de combat refait (fenêtres de choix avec aperçus, badges de ligue en attendant l'API de Leagueway, détail du
   lead) ; rangées d'équipe du PC nommées et vérifiées contre leur format (2026-11-28).
-- **Replays de combats** (R1 à R5) : enregistrement des combats Ghost, menu Replays sur **K** (listes, partage,
-  favoris), lecteur en jeu avec barre de tours, vitesses et sauts ; tout validé en jeu le 2026-12-01
+- **Replays de combats** (R1 à R5) : enregistrement des combats Ghost, menu Replays (touche **K** à l'époque ;
+  listes, partage, favoris), lecteur en jeu avec barre de tours, vitesses et sauts ; tout validé en jeu le 2026-12-01
   ([cahier des charges](../specifications/replays-cahier-des-charges.md)).
-- Le backend des replays est sur la branche `migration-oracle` du dépôt Backend (avec les scripts de migration
-  vers Oracle Cloud), pas encore fusionnée dans `main`.
+- Le backend des replays, d'abord sur la branche `migration-oracle` du dépôt Backend (avec les scripts de migration
+  vers Oracle Cloud), est fusionné dans `main` depuis le 2026-12-04 (Events aussi).
+
+**Du 2026-12-02 au 2026-12-06, avant la première publication (version 0.2.0).**
+
+- Rien du mod n'agit sans adresse de backend (`network/BackendGate`, BUG-10) ; choix refusé en combat double annulé
+  proprement (BUG-9) ; terrain League Reborn visible avec DeltaClient (BUG-11) : validés en jeu.
+- Plus aucune touche par défaut sauf **H** (2026-12-06, à valider en jeu) : le PC Phantasmon s'ouvre
+  depuis le PC de Cobblemon par un bouton ⇄ (`gui/PcSwap`, D-43), sa touche reste à attribuer ; les replays s'ouvrent
+  par l'onglet Replays du menu H (touche K supprimée) ; le menu de Showtime n'a plus de touche par défaut. Ordre des
+  onglets du menu H : Replays, Hubs, pages `MAIN` des add-ons (Tournois), Musique, pages `TOOLS` (maître du jeu de
+  trahison), Récompenses, Admins, Paramètres (`PhantasmonApi.MenuSlot`).
+- Publication préparée : un seul projet « Phantasmon » sur Modrinth et CurseForge, fichier principal = le bundle
+  (Events avec Phantasmon imbriqué), Phantasmon seul en fichier additionnel
+  (`Phantasmon-Client/Documentation/publication/release-checklist.md`).
 
 | Étape Network | Périmètre | Statut |
 |---|---|---|
@@ -104,7 +117,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 | Domaine | Fonctionnalité | Accès joueur |
 |---|---|---|
 | Connexion | Auto-login à l'entrée dans un monde si le backend répond `UP` ; refresh automatique | `/phantasmon login` en secours |
-| PC | 16 boîtes × 30 cases, équipe de 6, boîtes vrac ou équipes, boîtes nommées, recherche, glisser-déposer (déplacer ou échanger, sélection multiple), fiche complète, suppression avec confirmation | Touche **P** (**U** avec LeagueWay) |
+| PC | 16 boîtes × 30 cases, équipe de 6, boîtes vrac ou équipes, boîtes nommées, recherche, glisser-déposer (déplacer ou échanger, sélection multiple), fiche complète, suppression avec confirmation | Bouton ⇄ du PC de Cobblemon (D-43), ou sa touche si attribuée |
 | Création | Import Showdown (plusieurs Pokémon à la fois) dans une fenêtre de collage, vérifié en direct, avec aperçu du modèle | Bouton IMPORTER du PC |
 | Édition | Surnom, niveau, sexe, chromatique, talent, objet, nature, Téracristal, téracristallisé d'office, IV/EV, 4 attaques, aperçu en direct | Bouton ÉDITER du PC |
 | Ghost | Sortie/rappel du Pokémon en emplacement 1, suivi fluide, balade, animations de Poké Ball, formes, sexe et chromatique | Overlay Ghost (O, puis haut / bas, R) |
@@ -122,7 +135,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 | Gestionnaire des hubs | Joueurs : hubs (taille, construction, date, ancres), leurs ancres, pose avec aperçu (verte / rouge, boutons [Accepter] / [Annuler] du chat), suppression. Admins : en plus renommer, envoyer, copier depuis la zone en jeu ou retirer le schematic, relire, supprimer, créer, toutes les ancres de tous les serveurs ; onglets ajoutables par les add-ons. Remplace les commandes de gestion des hubs et des ancres | Touche **H** |
 | API pour add-ons | `PhantasmonApi` : session, requêtes au backend, messages WebSocket, équipe Cobblemon, roues d'interaction sur d'autres entités, combat contre un PNJ, onglets du gestionnaire des hubs | Utilisée par Phantasmon Events |
 | Apparences et récompenses | Filtres, coques lumineuses, auras, taille, intros et ambiances réservées, donnés par un admin (TODO-37) | Page Récompenses du menu |
-| Replays | Chaque combat Ghost enregistré pour ses deux joueurs, liste des récents et favoris, partage à un joueur, lecture en jeu (pause, action ou tour précédent et suivant, ×1, ×2, ×5) | Touche **K** |
+| Replays | Chaque combat Ghost enregistré pour ses deux joueurs, liste des récents et favoris, partage à un joueur, lecture en jeu (pause, action ou tour précédent et suivant, ×1, ×2, ×5) | Menu **H** → Replays |
 | Langues | Français et anglais | Langue du jeu |
 
 ## 3. Non implémenté (prévu par le CAD)
@@ -131,7 +144,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 |---|---|---|
 | Limitation de débit par joueur | Partie 2 §13 | WebSocket limité (40 messages/s par connexion, SEC-5) ; rien côté REST (D-20) |
 | Sauvegardes hors serveur | Partie 3 §I, Phase 10 | Backend en production sur Ubuntu (2026-10-19) avec sauvegarde quotidienne locale ; copie hors serveur à faire (TODO-16) ; pas d'archivage WAL (LIM-8) |
-| Publication Modrinth / CurseForge | Partie 3 §J, Phase 10 | Page de publication et liste de contrôle prêtes (`Documentation/publication/`, 2026-11-18) ; en attendant, le lien de mise à jour pointe sur les versions GitHub (TODO-3) |
+| Publication Modrinth / CurseForge | Partie 3 §J, Phase 10 | Page de publication et liste de contrôle prêtes (`Phantasmon-Client/Documentation/publication/`, 2026-11-18, revues le 2026-12-06 : un seul projet, bundle en fichier principal) ; en attendant, le lien de mise à jour pointe sur les versions GitHub (TODO-3) |
 
 ## 4. Bugs connus, TODO et dette technique
 

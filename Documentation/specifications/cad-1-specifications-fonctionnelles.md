@@ -310,7 +310,7 @@ Il n'existe pas de limite globale de création de Ghost Pokémon.
 
 # 13. Accès au Ghost PC
 
-> **Note d'implémentation (2026-10-03)** : solution de remplacement retenue : touche **P** (modifiable) ; la commande `/phantasmon pc` a été retirée le 2026-10-05 (TODO-22, le PC ne s'ouvre plus que par la touche). Un bloc dans le monde nécessiterait du contenu côté serveur (décision D-12).
+> **Note d'implémentation (2026-10-03)** : solution de remplacement retenue : touche **P** (modifiable) ; la commande `/phantasmon pc` a été retirée le 2026-10-05 (TODO-22, le PC ne s'ouvre plus que par la touche). Un bloc dans le monde nécessiterait du contenu côté serveur (décision D-12). **Depuis le 2026-12-06 (D-43)**, le PC Phantasmon s'ouvre depuis le bloc PC de Cobblemon : son PC a un bouton ⇄ qui passe au PC Phantasmon ; la touche reste, sans touche par défaut.
 
 Le fonctionnement privilégié est l'utilisation d'un véritable bloc de type PC Pokémon dans le monde.
 

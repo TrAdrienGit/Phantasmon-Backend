@@ -91,7 +91,7 @@ Appelé par le client **avant** l'authentification (CAD Partie 3 §E). Valeurs :
 
 ```json
 200 OK
-{ "current_version": "0.1.0", "min_supported_version": "0.1.0", "addons": { "phantasmon_events": "0.1.0" } }
+{ "current_version": "0.2.0", "min_supported_version": "0.1.0", "addons": { "phantasmon_events": "0.2.0" } }
 ```
 
 Côté client : version < `min_supported_version` → refus avec lien de mise à jour ; version <

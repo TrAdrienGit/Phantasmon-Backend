@@ -24,7 +24,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 | D-09 | Pas d'endpoints `team`, `import-showdown`, `export` côté backend | Acceptée | 2026-09-26 |
 | D-10 | Seul un Pokémon de l'équipe peut sortir ; `sendout` = emplacement 1 | Acceptée | 2026-09-29 |
 | D-11 | Le mouvement du Ghost suit `PositionUpdate` et est lissé côté client | Acceptée | 2026-10-03 |
-| D-12 | Accès au PC par touche et commande, pas par un bloc | Acceptée | 2026-09-27 |
+| D-12 | Accès au PC par touche et commande, pas par un bloc | Remplacée par D-43 | 2026-09-27 |
 | D-13 | Interfaces graphiques dessinées sur un canevas maison 1600×900 | Acceptée | 2026-10-02 |
 | D-14 | Correspondance Showdown → Cobblemon par normalisation algorithmique | Acceptée | 2026-09-26 |
 | D-15 | Mixins autorisés, en échec explicite au démarrage | Acceptée | 2026-10-03 |
@@ -36,7 +36,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 | D-21 | Positions des joueurs visibles par tout leur groupe : limite assumée | Acceptée | 2026-10-04 |
 | D-22 | Ghost contre Pokémon normal = copie de l'équipe Cobblemon d'un joueur | Acceptée | 2026-10-04 |
 | D-23 | Lobby de combat (aperçu d'équipe, lead caché) avant chaque combat en direct | Acceptée | 2026-10-04 |
-| D-24 | Échanges et combats uniquement par la roue, PC uniquement par sa touche | Acceptée | 2026-10-05 |
+| D-24 | Échanges et combats uniquement par la roue, PC uniquement par sa touche | Acceptée ; accès au PC remplacé par D-43 | 2026-10-05 |
 | D-25 | Formats de combat : règles de Pokémon Showdown, vérifiées par le backend | Acceptée | 2026-10-06 |
 | D-26 | Rôle administrateur : fichier de pseudos, commandes client, contrôles côté backend | Acceptée | 2026-10-06 |
 | D-27 | Phantasmon Network développé sur `dev` | Acceptée | 2026-10-07 |
@@ -55,6 +55,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 | D-40 | Cobblemon Spectacle devient Cobblemon Battle Showtime | Acceptée | 2026-11-05 |
 | D-41 | Phantasmon Events, add-on facultatif : module chargé par le backend Phantasmon | Acceptée | 2026-11-10 |
 | D-42 | Nouvelles Méga-Évolutions (Légendes Z-A / Champions) par le moteur Phantasmon seul | Acceptée | 2026-11-26 |
+| D-43 | Le PC Phantasmon s'ouvre depuis le PC de Cobblemon | Acceptée, à valider en jeu | 2026-12-06 |
 
 ---
 
@@ -171,6 +172,8 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 
 - **Contexte** : CAD Partie 1 §13 privilégie un bloc PC dans le monde, avec repli sur une touche.
 - **Décision** : repli retenu, car un bloc nécessiterait du contenu serveur (D-01). Touche **P** ou `/phantasmon pc`.
+- **Statut** : remplacée par D-43 (2026-12-06) : le PC Phantasmon s'ouvre depuis le PC de Cobblemon (bloc PC de
+  Cobblemon, bouton ⇄) ; la touche reste, sans touche par défaut.
 
 ## D-13 — Interfaces graphiques dessinées sur un canevas maison 1600×900
 
@@ -615,3 +618,19 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   mod `champions` de Showdown (règles seulement, le combat reste en Gen 9 ; pas de Téracristallisation).
   Les noms français des 7 talents restent à trouver (anglais en attendant). Plan :
   `Phantasmon-Client/Documentation/research/nouvelles-megas-plan.md`.
+
+## D-43 — Le PC Phantasmon s'ouvre depuis le PC de Cobblemon
+
+- **Date** : 2026-12-06.
+- **Contexte** : le PC Phantasmon s'ouvrait par sa touche (P, U avec LeagueWay), faute de bloc à nous (D-01). Avant la
+  publication, on retire les touches par défaut (le modpack en a assez) et on veut que le PC se trouve là où le joueur
+  l'attend.
+- **Décision** : un bloc PC de Cobblemon (ou `/pc`) ouvre le PC de Cobblemon comme toujours ; Phantasmon y ajoute, en
+  haut à droite, un bouton ⇄ qui le remplace par le PC Phantasmon, lequel a le même bouton ⇄, hors de son cadre en
+  haut à droite, pour revenir (`PcSwap`, client seul, aucun paquet à nous). Le lien du serveur au PC reste ouvert
+  pendant l'échange ; fermer le PC Phantasmon le libère par le paquet de Cobblemon (`UnlinkPlayerFromPCPacket`), comme
+  son propre PC. Le bouton n'apparaît que connecté au backend, et pas sur les écrans PC de choix d'un Pokémon. La
+  touche « Ouvrir le PC » existe toujours, sans touche par défaut.
+- **Conséquences** : remplace D-12 ; le PC ouvert par la touche ou par un admin n'a pas de bouton ⇄. Le menu de
+  Showtime (D-37) n'a plus de touche par défaut non plus, et les replays n'ont plus la leur (K) : ils s'ouvrent par
+  l'onglet Replays du menu H.

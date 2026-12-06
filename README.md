@@ -20,6 +20,7 @@ Full documentation (architecture, API and WebSocket references, database schema,
 | **Live battles** | Invitation → the backend picks the **host** (alternating between the same two players) → the host client runs Cobblemon's own battle engine → the backend relays its encoded packets to the guest and the guest's choices back, handles the optional 90 s turn timer and records the result in `battle_sessions`. |
 | **Battle lobby** | Smogon formats (Pokémon Showdown's rules refreshed at each start), team validation with the issues shown in red in the lobby (format, Pokémon terastallized from the start), intro, scene and field picked together; tournament matches and event NPCs lock what they impose. `GET /battles/{uuid}` only (`POST /battles` removed, SEC-3). |
 | **Hubs** (Phantasmon Network) | Hubs and their anchors (V11), players of several servers in one hub (50 at most), chat with moderation, voice relay, emotes, hub manager routes for players and admins. |
+| **Replays** | Every Ghost battle recorded for both players (`POST /replays`), recent and favourite lists, sharing with another player, download for in-game playback (V28). |
 | **Rewards** | Looks and reserved intros / ambiances won per player (`player_rewards`), given by an admin. |
 | **Admin** | `admins.txt`: a player's PC, stopping a battle, reboot, solo battle, hub chat moderation. |
 | **Add-ons** | Extension points (`addon/`: hub kinds, WebSocket handlers, public routes, NPC opponents, battle fields, tournaments); Phantasmon Events is loaded from `addons/` (D-41). |
@@ -63,11 +64,11 @@ Other tunables (token lifetimes, presence TTL, trade invitation TTL, versions) a
 ```bash
 ./gradlew bootRun                       # development
 ./gradlew bootJar                       # packaged jar in build/libs/
-java -jar build/libs/phantasmon-backend-0.1.0.jar
+java -jar build/libs/phantasmon-backend-<version>.jar  # version from build.gradle, not the -plain jar
 curl http://localhost:8080/health       # {"status":"UP","database":"UP"}
 ```
 
-The service listens on port 8080. Full launch guide, PostgreSQL in Docker and troubleshooting: [`Documentation/guides/running.md`](./Documentation/guides/running.md). All settings: [`configuration.md`](./Documentation/reference/configuration.md).
+The service listens on port 8080. Full launch guide, PostgreSQL in Docker and troubleshooting: [`Documentation/guides/running.md`](./Documentation/guides/running.md). All settings: [`configuration.md`](./Documentation/reference/configuration.md). Hosting a backend for your own community: [`self-hosting.md`](./Documentation/guides/self-hosting.md).
 
 ## Backups
 
@@ -88,6 +89,7 @@ src/main/java/com/mystaria/phantasmon_backend/
 ├── trade/       # async trades + live trade sessions
 ├── battle/      # live battles (invite, lobby, formats, host, relay, timer)
 ├── hub/         # hubs, anchors, hub chat, voice and emotes relay
+├── replay/      # battle replays: upload, lists, favourites, sharing
 ├── reward/      # looks and reserved battle content won by players
 ├── admin/       # admins.txt and admin actions
 ├── addon/       # extension points for add-ons (Phantasmon Events)
@@ -99,7 +101,7 @@ src/main/java/com/mystaria/phantasmon_backend/
 ├── logging/     # per-run log files, retention, request logging
 ├── common/      # structured errors, idempotency, clock
 └── config/      # .env loading
-src/main/resources/db/migration/   # Flyway V1…V27
+src/main/resources/db/migration/   # Flyway V1…V28
 ```
 
 Database schema, ER diagram and migration history: [`Documentation/reference/database-schema.md`](./Documentation/reference/database-schema.md).
@@ -110,7 +112,7 @@ Database schema, ER diagram and migration history: [`Documentation/reference/dat
 ./gradlew test
 ```
 
-About 125 tests, written test-first. Integration tests boot the real application against a PostgreSQL Testcontainer (JSONB behaves differently from H2), and WebSocket features are tested with a real embedded server and a real WebSocket client.
+About 250 tests, written test-first. Integration tests boot the real application against a PostgreSQL Testcontainer (JSONB behaves differently from H2), and WebSocket features are tested with a real embedded server and a real WebSocket client.
 
 ## License
 

@@ -42,9 +42,21 @@ variables `BDD_*`.
 | `websocket/PhantasmonWebSocketIntegrationTest` | Handshake, présence, Ghost (spawn, move, despawn, rattrapage, déconnexion) |
 | `version/VersionControllerTest`, `health/HealthControllerTest` | Endpoints publics |
 | `logging/*Test` | Fichier de session, rétention, journalisation des requêtes |
+| `auth/AuthChallengeServiceTest` | Défi de connexion à usage unique (`POST /auth/challenge`) |
+| `common/IdempotencyConcurrencyTest` | Deux requêtes simultanées avec le même `request_uuid` |
+| `pokemon/HiddenPowerMigrationTest`, `pokemon/SnakeCaseDataKeysMigrationTest` | Migrations de données des Pokémon (V9, V10) |
+| `battle/SoloBattleWebSocketIntegrationTest` | Combat solo d'un admin contre le miroir de son équipe Ghost (IA de Cobblemon), jamais enregistré |
+| `battle/format/TeamValidatorTest` | Validation d'une équipe contre un format de Showdown |
+| `hub/*Test` | Hubs et Anchors : routes, catalogue et schematics, gestionnaire admin, WebSocket du hub, hub d'un add-on absent masqué (D-41) |
+| `admin/AdminControllerTest` | Routes `/admin/**` |
+| `reward/RewardControllerTest` | Récompenses des joueurs |
+| `replay/ReplayControllerTest` | Replays : envoi, listes, favoris, partage, téléchargement |
+| `websocket/MessageRateLimiterTest`, `websocket/PresenceTtlSweepIntegrationTest` | Limite de débit des messages, balayage TTL de la présence |
+| `addon/CoreIndependenceTest` | Le cœur ne connaît Events que par le paquet `addon` (D-41) |
 | `PhantasmonBackendApplicationTests` | Démarrage du contexte |
 
-Environ 127 méthodes `@Test` au 2026-10-03.
+Environ 250 méthodes `@Test` au 2026-12-07. Connu : `LiveBattleWebSocketIntegrationTest.theLobbyOffersTheFormatsAndStartsFree`
+échoue (BUG-7 de [`project/known-issues.md`](../project/known-issues.md)).
 
 ## 4. Pièges connus
 

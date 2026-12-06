@@ -1,6 +1,6 @@
 # Héberger le backend sur Oracle Cloud (Always Free)
 
-Préparé le 2026-11-26 sur la branche `migration-oracle` ; **pas encore fait**. But : sortir le backend de `server-linux` (ton
+Préparé le 2026-11-26 sur la branche `migration-oracle`, fusionnée dans `main` le 2026-12-04 ; **pas encore fait**. But : sortir le backend de `server-linux` (ton
 réseau, ton IP) vers une machine Oracle gratuite, avec sa propre IP publique et un nom de domaine en HTTPS.
 
 Le backend reste exactement le même (Java 21, PostgreSQL 18, add-on Events) : on réutilise `scripts/deploy-ubuntu.sh`
@@ -67,6 +67,10 @@ Optionnel : installer Tailscale sur la machine pour l'administrer comme `server-
 ```bash
 bash scripts/oracle/migrate-from-server-linux.sh ubuntu@<ip>
 ```
+
+Le serveur quitté est lu dans `PHANTASMON_OLD_HOST` (`utilisateur@hôte`, environnement, sinon `.env`) ; sans elle le
+script s'arrête. Il demande de taper `yes` avant d'arrêter l'ancien backend (`--yes` en deuxième argument pour ne pas
+le demander).
 
 Le script ([`scripts/oracle/migrate-from-server-linux.sh`](../../scripts/oracle/migrate-from-server-linux.sh)) :
 1. **arrête et désactive** le backend de `server-linux`, pour que rien ne soit écrit après la copie ;

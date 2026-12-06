@@ -28,7 +28,7 @@ modifier ce fichier dans chaque instance, puis relancer le jeu ; aucune recompil
 
 ```bash
 ./gradlew bootJar
-java -jar build/libs/phantasmon-backend-0.1.0.jar
+java -jar build/libs/phantasmon-backend-<version>.jar   # <version> : celle de build.gradle
 ```
 
 - Jamais `bootRun` en production (mode développement).
