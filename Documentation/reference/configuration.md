@@ -24,7 +24,6 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 | `PHANTASMON_OLD_HOST` | pour migrer | — | `utilisateur@hôte` du serveur que l'on quitte, lu seulement par `scripts/oracle/migrate-from-server-linux.sh` ([`deploying-oracle.md`](../guides/deploying-oracle.md) §5) ; le backend ne la lit pas |
 | `PHANTASMON_SHOWDOWN_UPDATE` | non | `true` | Voir `phantasmon.showdown.update-on-start` (dernier tableau) |
 | `PHANTASMON_SHOWDOWN_CACHE_DIR` | non | `showdown-data` | Voir `phantasmon.showdown.cache-dir` (dernier tableau) |
-| `PHANTASMON_DOWNLOADS_SHARE_BASE` | non | — | Adresse du partage des téléchargements, lue par le module Phantasmon Events (voir `Phantasmon-Events/Documentation/backend-reference.md`) |
 | `PHANTASMON_MIRROR_SERVER_TOKEN` | non | — | Jeton du serveur dédié des hubs miroirs, lu par le module Phantasmon Events ; c'est un secret |
 
 `JWT_SECRET` et `BDD_PASSWORD` sont des secrets : ne jamais les commiter, les afficher ou les journaliser.

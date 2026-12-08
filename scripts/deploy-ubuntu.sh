@@ -38,9 +38,6 @@ cd "$ROOT"
 env_value() { grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | tr -d "\"'\r" || true; }
 HOST="${PHANTASMON_DEPLOY_HOST:-$(env_value PHANTASMON_DEPLOY_HOST)}"
 [[ -n "$HOST" ]] || { echo "No target: set PHANTASMON_DEPLOY_HOST (user@host) in .env."; exit 1; }
-if ((EVENTS)) && [[ -z "$(env_value PHANTASMON_DOWNLOADS_SHARE_BASE)" ]]; then
-	echo "WARNING: PHANTASMON_DOWNLOADS_SHARE_BASE is empty in .env: the site's downloads will be unavailable."
-fi
 ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$HOST" true || { echo "Cannot SSH to $HOST (Tailscale up?)."; exit 1; }
 
 if ((MIGRATE && !ASSUME_YES)); then

@@ -18,7 +18,7 @@ Le backend tourne sur le serveur Ubuntu `server-linux` (nœud Tailscale `192.0.2
 | Add-ons disponibles | `/opt/phantasmon/addons-available/` | Chaque module construit au déploiement, activé ou non : l'activer = le copier dans `addons/` puis redémarrer `phantasmon-backend` ; le désactiver = le retirer de `addons/` puis redémarrer (carte du gestionnaire serveur) |
 | Service | `phantasmon-backend` (`/etc/systemd/system/phantasmon-backend.service`) | Démarre au boot, relancé en cas d'échec ; `BDD_HOST=localhost`, `BDD_PORT=5432`, écoute sur `127.0.0.1:8080` seulement |
 | Sauvegarde | timer `phantasmon-backup.timer` (4 h, rattrapé au démarrage) → `/opt/phantasmon/backup-database.sh` | `pg_dump -Fc` dans `backups/daily/` (14 jours), copie du dimanche dans `backups/weekly/` (92 jours) ; dossier à `postgres` |
-| Publication | `tailscale funnel --bg 8080` | HTTPS public (WebSocket compris) vers `127.0.0.1:8080` ; aucun port ouvert sur le réseau local |
+| Publication | `tailscale funnel --bg 8080` | HTTPS public (WebSocket compris) vers `127.0.0.1:8080` ; aucun port ouvert sur le réseau local. D'autres chemins du même nom peuvent mener à un autre service local (`--set-path`, voir `tailscale funnel status`) : le backend garde `/` et tout ce qui n'est pas pris |
 
 Fichiers sources : `scripts/deploy-ubuntu.sh` (lancé depuis la machine de dev), `scripts/ubuntu/setup-server.sh`
 (exécuté sur le serveur, idempotent) et `scripts/ubuntu/phantasmon-backend.service`.

@@ -30,9 +30,8 @@ cp .env.template .env
 Le `.env` est chargé automatiquement **si le backend est lancé depuis la racine du projet**. Il n'est jamais
 commité (`.gitignore`).
 
-Deux clés ne servent qu'au déploiement et au site : `PHANTASMON_DEPLOY_HOST` (`utilisateur@hôte`, cible de
-`scripts/deploy-ubuntu.sh`) et `PHANTASMON_DOWNLOADS_SHARE_BASE` (adresse du partage File Browser d'où le module
-Events sert les pages de téléchargements et de la ligue ; vide : pas de téléchargements).
+Une clé ne sert qu'au déploiement : `PHANTASMON_DEPLOY_HOST` (`utilisateur@hôte`, cible de
+`scripts/deploy-ubuntu.sh`).
 
 **Constructions des hubs** (D-34, D-35) : `hub_schematics/` (relatif au dossier de lancement, ou
 `PHANTASMON_HUB_SCHEMATICS_DIR`) contient un dossier `hub_<nom>/` par hub, créé avec le hub
