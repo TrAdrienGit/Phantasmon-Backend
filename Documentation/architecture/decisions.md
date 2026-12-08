@@ -418,7 +418,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   attendent qu'un des deux le soit. Les Méga / Z / Téra vus de loin se réduisent à leur apogée (éclair, gerbe,
   changement de modèle, lueur Téra), entendue depuis le Pokémon.
 - **Conséquences** : l'hôte envoie son flux spectateur dès qu'il y a un spectateur **ou** un témoin ; plusieurs
-  combats peuvent être vus en même temps (une scène par combat, `BattleFieldScenes`).
+  combats peuvent être vus en même temps (une scène par combat, `BattleFieldScenes`). Depuis le 2026-12-08, chaque
+  scène se déclare à Showtime (`ShowtimeHooks.stageDistantBattle`) : avec la caméra Animation du témoin, ses Pokémon
+  se déplacent sur le terrain comme dans ses propres combats. Un spectateur d'un combat Phantasmon est signalé à
+  Showtime (`BattleCameraDirector.setSpectating`), qui le filme depuis le bord du terrain.
 
 ## D-34 — Construction du Global Hub par un schematic en blocs client
 
