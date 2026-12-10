@@ -40,7 +40,7 @@ validés en jeu le 2026-10-07.**
 
 **Découpage en mods (depuis le 2026-10-29).** La mise en scène des combats est le mod **Cobblemon Battle Showtime**
 (D-37, D-40), dont Phantasmon dépend (`>=1.7.39 <2.0.0`). **Phantasmon Events** est un add-on qui dépend de Phantasmon
-(`>=0.2.0 <0.3.0` depuis la version 0.2.0, BUG-12 résolu). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
+(`>=0.2.26 <0.3.0` depuis le 2026-12-10). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
 ses points d'extension (`addon`) et charge le module `Phantasmon-Events/backend` depuis son dossier `addons/` ;
 sans lui, Phantasmon tourne seul. Les IA des PNJ sont dans le mod Events.
 **Depuis le 2026-11-10, les tests se font sans Events** : backend déployé avec `--no-events`, clients
@@ -100,6 +100,9 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
   (Events avec Phantasmon imbriqué), Phantasmon seul en fichier additionnel
   (`Phantasmon-Client/Documentation/publication/release-checklist.md`).
 
+**2026-12-10 — Annonce des nouvelles versions** (D-46, validé en jeu le 2026-12-10). Un message par lancement quand une release plus
+récente existe, avec le lien CurseForge ; réglage dans Paramètres.
+
 **2026-12-10 — Suppression de compte et confidentialité** (D-45, validé en jeu le 2026-12-10). Paramètres : se déconnecter et effacer
 l'adresse, ou supprimer aussi son compte et ses données ; onglet Confidentialité ; `PRIVACY.md` ; commande d'admin
 `deleteplayer` ; journaux du backend gardés 30 jours.
@@ -151,7 +154,7 @@ sans adresse de backend se voit proposer celle de la communauté, en un clic (`g
 |---|---|---|
 | Limitation de débit par joueur | Partie 2 §13 | WebSocket limité (40 messages/s par connexion, SEC-5) ; rien côté REST (D-20) |
 | Sauvegardes hors serveur | Partie 3 §I, Phase 10 | Backend en production sur Ubuntu (2026-10-19) avec sauvegarde quotidienne locale ; copie hors serveur à faire (TODO-16) ; pas d'archivage WAL (LIM-8) |
-| Publication Modrinth / CurseForge | Partie 3 §J, Phase 10 | Page de publication et liste de contrôle prêtes (`Phantasmon-Client/Documentation/publication/`, 2026-11-18, revues le 2026-12-06 : un seul projet, bundle en fichier principal) ; en attendant, le lien de mise à jour pointe sur les versions GitHub (TODO-3) |
+| Publication sur Modrinth | Partie 3 §J, Phase 10 | Publié sur CurseForge (un seul projet, bundle en fichier principal) ; pas sur Modrinth. Liste de contrôle dans `Phantasmon-Client/Documentation/publication/` |
 
 ## 4. Bugs connus, TODO et dette technique
 

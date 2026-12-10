@@ -58,6 +58,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 | D-43 | Le PC Phantasmon s'ouvre depuis le PC de Cobblemon | Acceptée, à valider en jeu | 2026-12-06 |
 | D-44 | Backend de la communauté proposé sur le serveur Cobblemon Academy | Acceptée, validée en jeu | 2026-12-10 |
 | D-45 | Suppression de compte et politique de confidentialité | Acceptée, validée en jeu | 2026-12-10 |
+| D-46 | Annonce des nouvelles versions, lues sur GitHub | Acceptée, validée en jeu | 2026-12-10 |
 
 ---
 
@@ -671,3 +672,14 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   admin encore dans la liste et pendant une partie de trahison. Une sauvegarde restaurée ramène les comptes supprimés
   depuis : les supprimer de nouveau. Supprimer son compte lève aussi un silence du chat. Changer une durée ou une donnée
   envoyée demande de mettre à jour `PRIVACY.md` et l'onglet.
+
+## D-46 — Annonce des nouvelles versions, lues sur GitHub
+
+- **Date** : 2026-12-10.
+- **Contexte** : les mods sont publiés sur CurseForge ; un joueur doit savoir qu'une version plus récente existe. L'API de
+  CurseForge exige une clé secrète, impossible à mettre dans un mod public.
+- **Décision** : le mod compare sa version à la dernière release GitHub et renvoie vers la page CurseForge. Une fois par
+  lancement, seulement si une adresse de backend est saisie (sans adresse, Phantasmon ne contacte personne), avec un
+  réglage pour la couper.
+- **Conséquences** : le tag d'une release est `v` + la version du mod. Publier la release GitHub après l'acceptation du
+  fichier par CurseForge, sinon le message arrive trop tôt.
