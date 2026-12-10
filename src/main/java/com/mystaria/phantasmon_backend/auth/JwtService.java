@@ -5,8 +5,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.SecretKey;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +36,8 @@ public class JwtService {
 	private final SecretKey key;
 	private final Duration accessTtl;
 	private final Duration refreshTtl;
+	/** Player → second their account was deleted: the tokens issued until then are refused (in memory; they expire). */
+	private final Map<UUID, Long> revokedUntil = new ConcurrentHashMap<>();
 
 	public JwtService(
 			@Value("${phantasmon.jwt.secret}") String secret,
@@ -75,10 +79,20 @@ public class JwtService {
 		return parseToken(token, TYPE_REFRESH);
 	}
 
+	/** Refuses every token issued to {@code playerUuid} until now (account deleted, D-45). */
+	public void revokeTokens(UUID playerUuid) {
+		revokedUntil.put(playerUuid, Instant.now().getEpochSecond());
+	}
+
+	private boolean revoked(Claims claims) {
+		Long until = revokedUntil.get(UUID.fromString(claims.getSubject()));
+		return until != null && claims.getIssuedAt().toInstant().getEpochSecond() <= until;
+	}
+
 	private Optional<Claims> parseToken(String token, String expectedType) {
 		try {
 			Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
-			if (!expectedType.equals(claims.get(CLAIM_TYPE, String.class))) {
+			if (!expectedType.equals(claims.get(CLAIM_TYPE, String.class)) || revoked(claims)) {
 				return Optional.empty();
 			}
 			return Optional.of(claims);

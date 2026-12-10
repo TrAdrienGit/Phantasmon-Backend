@@ -123,6 +123,12 @@ public class PhantasmonWebSocketHandler extends TextWebSocketHandler {
 		sessionRegistry.close(playerUuid);
 	}
 
+	/** Puts the player out at once (account deleted, D-45): all a disconnection does, add-ons included. */
+	public void disconnect(UUID playerUuid) {
+		expire(playerUuid);
+		addonHandlers.orderedStream().forEach(handler -> handler.onDisconnect(playerUuid));
+	}
+
 	/** Leaves the presence group and, if the player had a Ghost out, broadcasts its despawn first (CAD §8: abrupt disconnect must still despawn). */
 	private void leaveAndDespawnGhost(UUID playerUuid) {
 		List<UUID> groupMembers = presenceService.groupMembers(playerUuid);

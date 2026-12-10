@@ -116,7 +116,8 @@ public class ReplayService {
 		// Two players only: a solo mirror or an NPC (Events) has no player of its own to own a copy.
 		Player a = players.findById(session.getPlayerA()).orElse(null);
 		Player b = session.getPlayerA().equals(session.getPlayerB()) ? null : players.findById(session.getPlayerB()).orElse(null);
-		if (a == null || b == null) {
+		// Nor a battle whose player deleted their account since (D-45): the recording has their name.
+		if (a == null || b == null || a.deleted() || b.deleted()) {
 			throw new ApiException(HttpStatus.BAD_REQUEST, "ERROR_REPLAY_NOT_ALLOWED", Map.of());
 		}
 		if (replays.existsByBattleSessionUuid(session.getUuid())) {

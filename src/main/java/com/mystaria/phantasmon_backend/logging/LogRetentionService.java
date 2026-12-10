@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -21,7 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Keeps the {@code log/} directory (one file per backend session, see
  * {@link SessionLogFileEnvironmentPostProcessor}) under a total size cap: when it grows past the
- * cap, the oldest session files are deleted first. Runs once at startup and
+ * cap, the oldest session files are deleted first. Files older than {@code max-age-days} are deleted too (D-45: they hold
+ * the hubs' chat with the players' names), the compressed parts of a session included. Runs once at startup and
  * then periodically, so a single very long session is also covered.
  *
  * <p>Disabled entirely alongside file logging via {@code LOGGING_ENABLED}/
@@ -33,17 +36,20 @@ import lombok.extern.slf4j.Slf4j;
 @ConditionalOnProperty(prefix = "phantasmon.logging", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class LogRetentionService {
 
-	private static final Pattern LOG_FILE_NAME = Pattern.compile("Log-Phantasmon-Backend_.*\\.txt");
+	private static final Pattern LOG_FILE_NAME = Pattern.compile("Log-Phantasmon-Backend_.*\\.txt(\\..+)?");
 	private static final long CHECK_INTERVAL_MILLIS = 60 * 60 * 1000L; // hourly
 
 	private final Path logDirectory;
 	private final long maxTotalBytes;
+	private final Duration maxAge;
 
 	public LogRetentionService(
 			@Value("${phantasmon.logging.directory:log}") String logDirectory,
-			@Value("${phantasmon.logging.max-total-bytes:5368709120}") long maxTotalBytes) {
+			@Value("${phantasmon.logging.max-total-bytes:5368709120}") long maxTotalBytes,
+			@Value("${phantasmon.logging.max-age-days:30}") long maxAgeDays) {
 		this.logDirectory = Path.of(logDirectory);
 		this.maxTotalBytes = maxTotalBytes;
+		this.maxAge = Duration.ofDays(maxAgeDays);
 	}
 
 	@EventListener(ApplicationReadyEvent.class)
@@ -56,7 +62,7 @@ public class LogRetentionService {
 		enforceRetention();
 	}
 
-	void enforceRetention() {
+	synchronized void enforceRetention() {
 		if (!Files.isDirectory(logDirectory)) {
 			return;
 		}
@@ -70,6 +76,14 @@ public class LogRetentionService {
 			}
 			files.sort(Comparator.comparing(this::lastModifiedSafe));
 
+			// The newest is the one being written: never deleted for its age.
+			Instant oldestKept = Instant.now().minus(maxAge);
+			while (files.size() > 1 && lastModifiedSafe(files.get(0)).toInstant().isBefore(oldestKept)) {
+				Path expired = files.remove(0);
+				Files.deleteIfExists(expired);
+				log.info("Log retention: deleted {}, older than {} days", expired.getFileName(), maxAge.toDays());
+			}
+
 			long totalSize = 0;
 			for (Path file : files) {
 				totalSize += Files.size(file);
@@ -79,7 +93,7 @@ public class LogRetentionService {
 			while (totalSize > maxTotalBytes && index < files.size()) {
 				Path oldest = files.get(index++);
 				long size = Files.size(oldest);
-				Files.delete(oldest);
+				Files.deleteIfExists(oldest);
 				totalSize -= size;
 				log.warn("Log retention: deleted {} ({} bytes) to stay under the {} byte cap",
 						oldest.getFileName(), size, maxTotalBytes);

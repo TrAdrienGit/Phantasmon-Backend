@@ -473,6 +473,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags: [Administration]
+      summary: Supprime pour toujours le compte et les données d'un joueur (D-45)
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Supprimé
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted, player]
+                properties:
+                  deleted: { type: boolean }
+                  player: { type: string }
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          description: ERROR_ACCOUNT_ADMIN ou ERROR_ACCOUNT_IN_GAME
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /account:
+    delete:
+      tags: [Administration]
+      summary: Supprime pour toujours le compte et les données du joueur appelant (D-45)
+      responses:
+        "200":
+          description: Supprimé
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean }
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          description: ERROR_ACCOUNT_ADMIN ou ERROR_ACCOUNT_IN_GAME
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /admin/battles/stop:
     post:

@@ -76,7 +76,7 @@ Make a folder for the backend, e.g. `/opt/phantasmon/`, and put in it:
 | `BDD_HOST`, `BDD_PORT` | Your PostgreSQL, e.g. `localhost`, `5432` |
 | `BDD_NAME`, `BDD_USER`, `BDD_PASSWORD` | The database and role from §3 |
 | `JWT_SECRET` | A long random key that signs the players' sessions: `openssl rand -base64 64`. Never share it; changing it logs everyone out. |
-| `LOGGING_ENABLED` | `true` writes one log file per run in `log/` (5 GB cap, oldest deleted first) |
+| `LOGGING_ENABLED` | `true` writes one log file per run in `log/` (5 GB cap, and 30 days at most: the logs hold the hubs' chat. the console prints the same lines: if systemd keeps them in its journal, limit it too, or set `LOGGING_THRESHOLD_CONSOLE=WARN`) |
 
 Run it **from that folder** (the `.env`, `admins.txt`, `hub_schematics/`, `addons/` and `log/` are found there):
 

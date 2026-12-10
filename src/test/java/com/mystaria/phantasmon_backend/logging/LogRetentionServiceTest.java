@@ -24,7 +24,7 @@ class LogRetentionServiceTest {
 		Path middle = writeFile("Log-Phantasmon-Backend_2026-01-02_00-00-00.txt", 100, Instant.now().minus(2, ChronoUnit.DAYS));
 		Path newest = writeFile("Log-Phantasmon-Backend_2026-01-03_00-00-00.txt", 100, Instant.now().minus(1, ChronoUnit.DAYS));
 
-		LogRetentionService service = new LogRetentionService(logDirectory.toString(), 250);
+		LogRetentionService service = new LogRetentionService(logDirectory.toString(), 250, 30);
 		service.enforceRetention();
 
 		assertThat(Files.exists(oldest)).isFalse();
@@ -37,7 +37,7 @@ class LogRetentionServiceTest {
 		Path fileA = writeFile("Log-Phantasmon-Backend_2026-01-01_00-00-00.txt", 100, Instant.now());
 		Path fileB = writeFile("Log-Phantasmon-Backend_2026-01-02_00-00-00.txt", 100, Instant.now());
 
-		LogRetentionService service = new LogRetentionService(logDirectory.toString(), 10_000);
+		LogRetentionService service = new LogRetentionService(logDirectory.toString(), 10_000, 30);
 		service.enforceRetention();
 
 		assertThat(Files.exists(fileA)).isTrue();
@@ -49,7 +49,7 @@ class LogRetentionServiceTest {
 		Path unrelated = writeFile("some-other-file.txt", 100, Instant.now().minus(5, ChronoUnit.DAYS));
 		Path logFile = writeFile("Log-Phantasmon-Backend_2026-01-01_00-00-00.txt", 100, Instant.now());
 
-		LogRetentionService service = new LogRetentionService(logDirectory.toString(), 100);
+		LogRetentionService service = new LogRetentionService(logDirectory.toString(), 100, 30);
 		service.enforceRetention();
 
 		assertThat(Files.exists(unrelated)).isTrue();
@@ -57,8 +57,25 @@ class LogRetentionServiceTest {
 	}
 
 	@Test
+	void deletesFilesOlderThanTheMaximumAgeCompressedPartsIncludedButNeverTheNewest() throws IOException {
+		Path compressed = writeFile("Log-Phantasmon-Backend_2026-01-01_00-00-00.txt.2026-01-01.0.gz", 10, Instant.now().minus(40, ChronoUnit.DAYS));
+		Path old = writeFile("Log-Phantasmon-Backend_2026-01-01_00-00-00.txt", 10, Instant.now().minus(31, ChronoUnit.DAYS));
+		Path recent = writeFile("Log-Phantasmon-Backend_2026-01-02_00-00-00.txt", 10, Instant.now().minus(29, ChronoUnit.DAYS));
+
+		new LogRetentionService(logDirectory.toString(), 10_000, 30).enforceRetention();
+
+		assertThat(Files.exists(compressed)).isFalse();
+		assertThat(Files.exists(old)).isFalse();
+		assertThat(Files.exists(recent)).isTrue();
+
+		new LogRetentionService(logDirectory.toString(), 10_000, 1).enforceRetention();
+
+		assertThat(Files.exists(recent)).isTrue();
+	}
+
+	@Test
 	void doesNothingWhenDirectoryDoesNotExist() {
-		LogRetentionService service = new LogRetentionService(logDirectory.resolve("missing").toString(), 1);
+		LogRetentionService service = new LogRetentionService(logDirectory.resolve("missing").toString(), 1, 30);
 
 		assertThatCode(() -> service.enforceRetention()).doesNotThrowAnyException();
 	}

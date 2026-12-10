@@ -38,9 +38,9 @@ Organisation **par domaine** (pas par couche technique). Racine : `com.mystaria.
 | `reward` | Apparences, intros et ambiances gagnées par les joueurs, données ou retirées par un admin (TODO-37) | `RewardController`, `RewardService`, `PlayerReward` |
 | `trainer` | Profil d'animation du dresseur (Cobblemon Battle Showtime) : moment → animation | `TrainerProfileController`, `TrainerProfile` |
 | `admin` | Liste des admins (fichier `admins.txt`), consultation d'un joueur, arrêt d'un combat, modération du chat des hubs, redémarrage du backend dans le même processus | `AdminController`, `AdminService`, `BackendRestarter` |
-| `addon` | Points d'extension pour un module chargé depuis `addons/` (Phantasmon Events, D-41) : messages WebSocket, routes publiques, adversaires PNJ, terrains, tournois, types de hubs ; le cœur ne connaît rien d'autre (`CoreIndependenceTest`) | `BackendAddon`, `WsMessageHandler`, `PublicRoutesProvider`, `NpcOpponentProvider`, `BattleFieldProvider`, `TournamentHook`, `HubKind` |
+| `addon` | Points d'extension pour un module chargé depuis `addons/` (Phantasmon Events, D-41) : messages WebSocket, routes publiques, adversaires PNJ, terrains, tournois, types de hubs ; le cœur ne connaît rien d'autre (`CoreIndependenceTest`) | `BackendAddon`, `WsMessageHandler`, `PublicRoutesProvider`, `NpcOpponentProvider`, `BattleFieldProvider`, `TournamentHook`, `HubKind`, `PlayerDataEraser` |
 | `health` | Sonde `GET /health` (test réel de la base) | `HealthController` |
-| `logging` | Un fichier de log par démarrage, rétention 5 Gio, log de chaque requête REST | `SessionLogFileEnvironmentPostProcessor`, `LogRetentionService`, `RequestLoggingFilter` |
+| `logging` | Un fichier de log par démarrage, rétention 5 Gio et 30 jours, log de chaque requête REST | `SessionLogFileEnvironmentPostProcessor`, `LogRetentionService`, `RequestLoggingFilter` |
 | `common` | Erreurs structurées, idempotence, horloge injectable | `ApiException`, `ApiExceptionHandler`, `ErrorResponse`, `IdempotencyService`, `ClockConfig` |
 | `config` | Chargement du `.env` en développement | `DotenvEnvironmentPostProcessor` |
 

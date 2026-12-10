@@ -46,6 +46,8 @@
 | `POST` | [`/admin/admins`](#administration) | Admin | Ajouter un admin |
 | `DELETE` | [`/admin/admins/{name}`](#administration) | Admin | Retirer un admin |
 | `GET` | [`/admin/players/{name}`](#administration) | Admin | Joueur par pseudo |
+| `DELETE` | [`/admin/players/{name}`](#administration) | Admin | Supprimer le compte d'un joueur |
+| `DELETE` | [`/account`](#administration) | Bearer | Supprimer son propre compte |
 | `POST` | [`/admin/battles/stop`](#administration) | Admin | Arrêter le combat / le lobby d'un joueur |
 | `POST` | [`/admin/reboot`](#administration) | Admin | Redémarrer le backend |
 | `POST` | [`/admin/hub/mute`](#administration) | Admin | Rendre un joueur muet dans le chat des hubs, pour un temps |
@@ -431,6 +433,11 @@ change ; créé vide au premier démarrage). Sinon `403 ERROR_ADMIN_REQUIRED`.
   - après un ajout ou un retrait, le joueur concerné, s'il est connecté, reçoit `AdminChanged` (WebSocket, sans
     données) : son client redemande `/admin/me`, le menu et les commandes d'admin suivent sans reconnexion.
 - `GET /admin/players/{name}` → `{ "uuid", "name" }` ; `404 ERROR_PLAYER_NOT_FOUND`.
+- Suppression d'un compte (D-45), définitive : `DELETE /account` (le joueur appelant) → `{ "deleted": true }` ;
+  `DELETE /admin/players/{name}` (admin) → `{ "deleted": true, "player" }`. Le joueur est déconnecté (combat, échange et
+  hub terminés), ses jetons sont refusés, ses données effacées, son historique anonymisé. `404 ERROR_PLAYER_NOT_FOUND`,
+  `409 ERROR_ACCOUNT_ADMIN` (le retirer d'abord des admins), `409 ERROR_ACCOUNT_IN_GAME` (Events, partie de trahison en
+  cours).
 - `POST /admin/battles/stop` `{ "player": "<pseudo>" }` → `{ "stopped": "BATTLE" | "LOBBY", "player" }` : combat
   terminé en match nul (`reason` `ADMIN_STOPPED`) ou lobby annulé ; `404 ERROR_ADMIN_NOTHING_TO_STOP`.
 - `POST /admin/reboot` → `202 { "rebooting": true }` : le contexte Spring est fermé puis relancé dans le même

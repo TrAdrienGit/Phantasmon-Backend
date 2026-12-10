@@ -55,7 +55,7 @@ repris tels quels.
 
 | Besoin | Commande |
 |---|---|
-| Logs en direct | `ssh root@192.0.2.20 journalctl -u phantasmon-backend -f` (aussi `/opt/phantasmon/log/`) |
+| Logs en direct | `ssh root@192.0.2.20 tail -F /opt/phantasmon/log/*.txt` ; avertissements et erreurs seuls : `journalctl -u phantasmon-backend` (D-45) |
 | État | `ssh root@192.0.2.20 systemctl status phantasmon-backend` |
 | Redémarrer | `ssh root@192.0.2.20 systemctl restart phantasmon-backend` (ou `/phantasmon admin reboot`) |
 | Santé publique | `curl https://server-linux.example.ts.net/health` |

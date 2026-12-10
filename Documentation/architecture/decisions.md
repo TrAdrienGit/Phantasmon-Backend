@@ -56,6 +56,8 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 | D-41 | Phantasmon Events, add-on facultatif : module chargé par le backend Phantasmon | Acceptée | 2026-11-10 |
 | D-42 | Nouvelles Méga-Évolutions (Légendes Z-A / Champions) par le moteur Phantasmon seul | Acceptée | 2026-11-26 |
 | D-43 | Le PC Phantasmon s'ouvre depuis le PC de Cobblemon | Acceptée, à valider en jeu | 2026-12-06 |
+| D-44 | Backend de la communauté proposé sur le serveur Cobblemon Academy | Acceptée, à valider en jeu | 2026-12-10 |
+| D-45 | Suppression de compte et politique de confidentialité | Acceptée, validée en jeu | 2026-12-10 |
 
 ---
 
@@ -637,3 +639,35 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 - **Conséquences** : remplace D-12 ; le PC ouvert par la touche ou par un admin n'a pas de bouton ⇄. Le menu de
   Showtime (D-37) n'a plus de touche par défaut non plus, et les replays n'ont plus la leur (K) : ils s'ouvrent par
   l'onglet Replays du menu H.
+
+## D-44 — Backend de la communauté proposé sur le serveur Cobblemon Academy
+
+- **Date** : 2026-12-10.
+- **Contexte** : depuis le 2026-11-25, le mod n'a aucune adresse par défaut, pour n'envoyer les données d'un joueur
+  nulle part sans son choix. Les joueurs d'Academy, la première communauté, devaient donc taper l'adresse à la main.
+- **Décision** : sur `play.cobblemon.academy` (le serveur enregistré par le modpack), un joueur sans adresse de backend
+  voit une fenêtre qui propose la nôtre, dit ce qui est envoyé et à qui ; un clic l'enregistre et le connecte. Rien
+  n'est envoyé avant son accord. Une adresse déjà saisie n'est jamais remplacée ; oui ou non, la réponse est retenue ;
+  Échap ne répond pas, la question revient au prochain lancement du jeu. Choix écartés : adresse mise sans demander
+  (RGPD, règle 1.11 de Modrinth), adresse ajoutée au build hors du dépôt (lisible dans le jar de toute façon).
+- **Conséquences** : l'adresse publique du backend est dans le code public, à un seul endroit
+  (`network/CommunityBackend`), exception voulue à la règle « aucune adresse dans le dépôt ». Si le backend déménage,
+  la changer là et publier une version ; les joueurs déjà inscrits gardent l'ancienne adresse dans leur fichier. La
+  page de publication décrit cette question.
+
+## D-45 — Suppression de compte et politique de confidentialité
+
+- **Date** : 2026-12-10.
+- **Contexte** : le backend proposé sur Academy (D-44) reçoit les données de joueurs que l'hébergeuse ne connaît pas, et
+  rien ne permettait de supprimer un compte.
+- **Décision** : le joueur supprime son compte dans Paramètres (pseudo retapé), un admin peut le faire pour un joueur qui
+  n'a plus le mod. Ses données propres sont effacées, ainsi que les replays de ses combats chez tout le monde (nom et UUID
+  sont dans le fichier). Échanges, combats, tournois et parties finies restent, sous un joueur anonyme « Joueur supprimé »
+  créé pour chaque suppression : un seul joueur anonyme partagé casserait les contraintes « pas contre soi-même » et
+  mélangerait les classements. Les journaux du backend sont gardés 30 jours au plus. Politique : `PRIVACY.md` du dépôt
+  Client, résumée dans l'onglet Confidentialité de Paramètres.
+- **Conséquences** : toute nouvelle table liée à un joueur doit être traitée par `AccountDeletionService` (cœur) ou par le
+  `PlayerDataEraser` d'un add-on ; `AccountDeletionTest` cherche l'UUID et le pseudo dans toutes les tables. Refusée à un
+  admin encore dans la liste et pendant une partie de trahison. Une sauvegarde restaurée ramène les comptes supprimés
+  depuis : les supprimer de nouveau. Supprimer son compte lève aussi un silence du chat. Changer une durée ou une donnée
+  envoyée demande de mettre à jour `PRIVACY.md` et l'onglet.

@@ -123,6 +123,14 @@ public class HubAnchorService {
 		announce(anchor);
 	}
 
+	/** The anchors of a deleted account (D-45), already out of the database: whoever used them is told. */
+	public void afterOwnerErased(List<HubAnchor> anchors) {
+		for (HubAnchor anchor : anchors) {
+			hubService.onAnchorDeleted(anchor.getUuid());
+			announce(anchor);
+		}
+	}
+
 	/**
 	 * {@code HubAnchorsChanged}: the players of that server reload its anchors at once (their builds appear or go),
 	 * instead of at their next 30 s refresh (2026-11-10: a deleted anchor stayed ~20 s).

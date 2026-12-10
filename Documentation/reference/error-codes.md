@@ -98,6 +98,8 @@ Canaux : **REST**, **WS** (`Error`), **WS-T** (`TradeSessionError` ou `reason` d
 | `ERROR_ADMIN_ALREADY` | 409 | REST | `POST /admin/admins` : ce pseudo est déjà admin | `phantasmon.admin.error.already` |
 | `ERROR_ADMIN_NOT_FOUND` | 404 | REST | `DELETE /admin/admins/{name}` : ce pseudo n'est pas admin | `phantasmon.admin.error.not_found` |
 | `ERROR_ADMIN_SELF` | 409 | REST | Un admin ne peut pas se retirer lui-même de la liste | `phantasmon.admin.error.self` |
+| `ERROR_ACCOUNT_ADMIN` | 409 | REST | Suppression du compte d'un joueur encore dans la liste des admins | `phantasmon.account.error.admin` |
+| `ERROR_ACCOUNT_IN_GAME` | 409 | REST | Suppression du compte d'un joueur dans une partie de trahison en cours (Events) | `phantasmon.account.error.in_game` |
 | `ERROR_ADMIN_FILE` | 500 | REST | Fichier des admins illisible ou impossible à écrire | `phantasmon.admin.error.file` |
 | `ERROR_BATTLE_TEAM_NOT_ALLOWED` | — | WS-B | « Prêt » alors que son équipe enfreint le format choisi | `phantasmon.battle.error.team_not_allowed` |
 | `ERROR_BATTLE_UNKNOWN_FORMAT` | — / 400 | WS-B, REST | Format de combat inconnu (lobby, ou `format_id` de `POST /battles/validate`) | `phantasmon.battle.error.unknown_format` |

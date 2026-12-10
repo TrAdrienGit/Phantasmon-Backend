@@ -24,6 +24,9 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Player {
 
+	/** The name of the anonymous players that stand for deleted accounts (D-45): no Minecraft name has a space. */
+	public static final String DELETED_NAME = "Joueur supprimé";
+
 	@Id
 	private UUID uuid;
 
@@ -37,6 +40,11 @@ public class Player {
 	@Setter
 	@Column(name = "last_seen_at")
 	private Instant lastSeenAt;
+
+	/** Whether this is the anonymous player left by a deleted account. */
+	public boolean deleted() {
+		return DELETED_NAME.equals(lastUsername);
+	}
 
 	Player(UUID uuid, String lastUsername, Instant createdAt, Instant lastSeenAt) {
 		this.uuid = uuid;

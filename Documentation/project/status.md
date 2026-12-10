@@ -3,7 +3,7 @@
 > **Document miroir** : identique dans `Phantasmon-Backend/Documentation/project/` et
 > `Phantasmon-Client/Documentation/project/`. Toute modification doit être reportée dans les deux.
 >
-> **État au 2026-12-07.** À mettre à jour à chaque fin de phase, fonctionnalité livrée ou limite découverte.
+> **État au 2026-12-10.** À mettre à jour à chaque fin de phase, fonctionnalité livrée ou limite découverte.
 
 ## 1. Avancement par phase
 
@@ -99,6 +99,13 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 - Publication préparée : un seul projet « Phantasmon » sur Modrinth et CurseForge, fichier principal = le bundle
   (Events avec Phantasmon imbriqué), Phantasmon seul en fichier additionnel
   (`Phantasmon-Client/Documentation/publication/release-checklist.md`).
+
+**2026-12-10 — Suppression de compte et confidentialité** (D-45, validé en jeu le 2026-12-10). Paramètres : se déconnecter et effacer
+l'adresse, ou supprimer aussi son compte et ses données ; onglet Confidentialité ; `PRIVACY.md` ; commande d'admin
+`deleteplayer` ; journaux du backend gardés 30 jours.
+
+**2026-12-10 — Backend proposé sur Cobblemon Academy** (D-44, à valider en jeu). Sur `play.cobblemon.academy`, un joueur
+sans adresse de backend se voit proposer celle de la communauté, en un clic (`gui/menu/CommunityOfferScreen`).
 
 | Étape Network | Périmètre | Statut |
 |---|---|---|
