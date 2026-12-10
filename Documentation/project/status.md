@@ -104,7 +104,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
 l'adresse, ou supprimer aussi son compte et ses données ; onglet Confidentialité ; `PRIVACY.md` ; commande d'admin
 `deleteplayer` ; journaux du backend gardés 30 jours.
 
-**2026-12-10 — Backend proposé sur Cobblemon Academy** (D-44, à valider en jeu). Sur `play.cobblemon.academy`, un joueur
+**2026-12-10 — Backend proposé sur Cobblemon Academy** (D-44, validé en jeu le 2026-12-10). Sur `play.cobblemon.academy`, un joueur
 sans adresse de backend se voit proposer celle de la communauté, en un clic (`gui/menu/CommunityOfferScreen`).
 
 | Étape Network | Périmètre | Statut |

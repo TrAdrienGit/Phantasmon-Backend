@@ -56,7 +56,7 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 | D-41 | Phantasmon Events, add-on facultatif : module chargé par le backend Phantasmon | Acceptée | 2026-11-10 |
 | D-42 | Nouvelles Méga-Évolutions (Légendes Z-A / Champions) par le moteur Phantasmon seul | Acceptée | 2026-11-26 |
 | D-43 | Le PC Phantasmon s'ouvre depuis le PC de Cobblemon | Acceptée, à valider en jeu | 2026-12-06 |
-| D-44 | Backend de la communauté proposé sur le serveur Cobblemon Academy | Acceptée, à valider en jeu | 2026-12-10 |
+| D-44 | Backend de la communauté proposé sur le serveur Cobblemon Academy | Acceptée, validée en jeu | 2026-12-10 |
 | D-45 | Suppression de compte et politique de confidentialité | Acceptée, validée en jeu | 2026-12-10 |
 
 ---
