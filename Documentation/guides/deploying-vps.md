@@ -51,6 +51,20 @@ Le script ([`scripts/vps/prepare-vm.sh`](../../scripts/vps/prepare-vm.sh), qui p
 Ensuite, à la main : un fichier d'échange de 2 Go (`fallocate -l 2G /swapfile`, `mkswap`, `swapon`, ligne dans
 `/etc/fstab`, `vm.swappiness=10`), filet de sécurité d'une machine à 2 Go.
 
+Réglages faits ensuite sur le VPS de production (2026-12-12), à refaire sur une nouvelle machine :
+- **SSH par clé seulement** : `/etc/ssh/sshd_config.d/00-phantasmon-hardening.conf` avec `PasswordAuthentication no`,
+  `PermitRootLogin prohibit-password` et `KbdInteractiveAuthentication no` (le `00-` passe avant le fichier de
+  cloud-init). Tester une deuxième connexion par clé avant de fermer la première.
+- **Services inutiles coupés** : `multipathd` (et son socket), `ModemManager`, `udisks2` (environ 25 Mo).
+- **BBR** : `tcp_bbr` dans `/etc/modules-load.d/bbr.conf`, et `net.core.default_qdisc=fq`,
+  `net.ipv4.tcp_congestion_control=bbr` dans `/etc/sysctl.d/99-phantasmon-net.conf` (meilleur débit sur les liaisons
+  lentes ou qui perdent des paquets).
+- **PostgreSQL réduit** : `/etc/postgresql/18/main/conf.d/phantasmon.conf` avec `shared_buffers = 64MB` et
+  `max_connections = 40` (la base fait quelques Mo).
+
+Résultat : environ 840 Mo utilisés sur 2 Go avec le backend, le site et la base. Le processeur partagé, pas la
+mémoire, serait le premier point faible avec beaucoup de joueurs.
+
 ## 4. Les secrets de la prod
 
 La prod a ses propres secrets, jamais ceux du dev. Créer `.env.prod` à la racine de `Phantasmon-Backend` (ignoré par git,
