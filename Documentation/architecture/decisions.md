@@ -614,8 +614,10 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
   ajoute à son moteur par une extension (`NewMegas`, données Showdown MIT à un commit figé, générées par
   `tools/new_megas.py`, testées dans le moteur de Cobblemon par `tools/new_megas_test.js`) ; les gemmes sont
   virtuelles (`VirtualItems`). L'extension n'ajoute que ce que le moteur ignore : si Cobblemon, Academy ou un mod les
-  apporte, les leurs jouent. Modèles : pack privé « Phantasmon Megas » construit par `tools/mega_pack.py` depuis
-  Mega Showdown (CC BY-NC-SA 4.0), jamais publié sur Modrinth / CurseForge. Backend : permises dans les formats
+  apporte, les leurs jouent. Modèles : construits par `tools/mega_pack.py` depuis Mega Showdown (CC BY-NC-SA 4.0),
+  jamais publiés sur Modrinth / CurseForge. D'abord pack privé « Phantasmon Megas » ; depuis le 2026-12-13, rangés
+  avec les musiques du hall dans le pack unique « Phantasmon Additional Resources », partagé sans usage commercial sur
+  le cloud de la communauté et la page de téléchargement, avec `CREDITS.txt` et `LICENSE.md`. Backend : permises dans les formats
   Champions de Showdown (mod `champions`) et en « Libre », refusées dans les formats Smogon ; une Méga-Gemme tenue
   par une autre espèce que la sienne est refusée (`itemUser`), anciennes gemmes comprises.
 - **Conséquences** : 40 formes ont un modèle ; Heatran, Darkrai, Zeraora, Tatsugiri (×3), Magearna (×2) et Zygarde
