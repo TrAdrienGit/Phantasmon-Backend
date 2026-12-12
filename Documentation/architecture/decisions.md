@@ -654,7 +654,8 @@ Pour ajouter une décision : prendre le numéro suivant, dater, et mettre à jou
 - **Conséquences** : l'adresse publique du backend est dans le code public, à un seul endroit
   (`network/CommunityBackend`), exception voulue à la règle « aucune adresse dans le dépôt ». Si le backend déménage,
   la changer là et publier une version ; les joueurs déjà inscrits gardent l'ancienne adresse dans leur fichier. La
-  page de publication décrit cette question.
+  page de publication décrit cette question. Depuis le 2026-12-12, l'adresse proposée est celle de la **production**
+  (VPS, nom de domaine en HTTPS) et non plus celle du serveur de dev ; ceux qui avaient accepté avant restent sur le dev.
 
 ## D-45 — Suppression de compte et politique de confidentialité
 

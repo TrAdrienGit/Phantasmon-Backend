@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Prepares a fresh Oracle Cloud VM (Always Free, Ampere A1, Ubuntu 26.04 or 24.04, arm64) for the Phantasmon backend.
-# Run ONCE on the VM, as root, before the first scripts/deploy-ubuntu.sh to it:
-#   scp scripts/oracle/prepare-vm.sh ubuntu@<ip>:
-#   ssh ubuntu@<ip> sudo bash prepare-vm.sh --domain <name pointing to the VM> [--email <for Let's Encrypt>]
+# Prepares a fresh VPS (Ubuntu 24.04 or 26.04, e.g. the PulseHeberg one) for the Phantasmon backend.
+# Run ONCE on the VPS, as root, before the first scripts/deploy-ubuntu.sh to it:
+#   scp scripts/vps/prepare-vm.sh root@<ip>:
+#   ssh root@<ip> bash prepare-vm.sh --domain <name pointing to the VPS> [--email <for Let's Encrypt>]
 # Idempotent: running it again changes nothing that is already right.
-# What it does and why: Documentation/guides/deploying-oracle.md.
+# What it does and why: Documentation/guides/deploying-vps.md.
 #   - Java 21 and PostgreSQL 18 (the version of server-linux, so its dumps restore as they are);
-#   - opens 80 and 443 in the VM's own firewall (Oracle's Ubuntu images reject everything but SSH in iptables, on top
-#     of the VCN security list, which is opened in the Oracle console);
+#   - opens 80 and 443 in iptables when the image's INPUT chain ends with a REJECT (cloud images such as Oracle's);
 #   - Caddy in front of the backend: HTTPS with an automatic Let's Encrypt certificate, WebSocket included;
 #   - automatic security updates and fail2ban on SSH;
 #   - writes /etc/phantasmon/public-proxy, so the deployment leaves Tailscale Funnel off on this machine.
@@ -26,7 +25,7 @@ done
 [[ -n "$DOMAIN" ]] || { echo "Usage: sudo bash prepare-vm.sh --domain <name> [--email <address>]"; exit 1; }
 [[ "$(id -u)" == 0 ]] || { echo "Run it as root (sudo)."; exit 1; }
 
-log() { echo "==> [oracle] $*"; }
+log() { echo "==> [vps] $*"; }
 export DEBIAN_FRONTEND=noninteractive
 
 # ---------------------------------------------------------------- system
@@ -57,7 +56,7 @@ fi
 apt-get install -y -qq postgresql-18 postgresql-client-18
 systemctl enable --now postgresql >/dev/null
 
-# ---------------------------------------------------------------- firewall (iptables of Oracle's images)
+# ---------------------------------------------------------------- firewall (images whose INPUT chain ends with a REJECT)
 # Their INPUT chain ends with a REJECT: the ACCEPTs go just before it.
 for port in 80 443; do
 	if ! iptables -C INPUT -p tcp -m state --state NEW --dport "$port" -j ACCEPT 2>/dev/null; then
@@ -86,7 +85,7 @@ install -d /etc/caddy/conf.d
 GLOBAL=""
 [[ -n "$EMAIL" ]] && GLOBAL=$'{\n\temail '"$EMAIL"$'\n}\n\n'
 cat > /etc/caddy/Caddyfile <<EOF
-${GLOBAL}# Phantasmon backend (scripts/oracle/prepare-vm.sh). The backend listens on 127.0.0.1:8080 only; Caddy gets and
+${GLOBAL}# Phantasmon backend (scripts/vps/prepare-vm.sh). The backend listens on 127.0.0.1:8080 only; Caddy gets and
 # renews the certificate for ${DOMAIN} by itself, and passes WebSockets (/ws) through as they are.
 ${DOMAIN} {
 	encode zstd gzip

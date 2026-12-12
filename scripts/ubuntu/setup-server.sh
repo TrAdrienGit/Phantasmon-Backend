@@ -132,7 +132,7 @@ if ! curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1; then
 fi
 
 # ---------------------------------------------------------------- Tailscale Funnel (public HTTPS)
-# Not on a server that publishes the backend itself (Oracle VM: Caddy, set up by scripts/oracle/prepare-vm.sh, which
+# Not on a server that publishes the backend itself (the VPS: Caddy, set up by scripts/vps/prepare-vm.sh, which
 # writes this marker): Tailscale there is only for administration.
 if [[ -f /etc/phantasmon/public-proxy ]]; then
 	log "Public HTTPS by $(cat /etc/phantasmon/public-proxy): Tailscale Funnel left off."

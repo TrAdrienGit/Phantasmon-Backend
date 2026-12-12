@@ -12,8 +12,8 @@ Group=phantasmon
 # The .env, hub_schematics/, log/, admins.txt and showdown-data/ are resolved from here.
 WorkingDirectory=/opt/phantasmon
 # Real environment variables win over the .env (DotenvEnvironmentPostProcessor adds it last): the database is the local
-# PostgreSQL of this server, and the backend only listens locally — Tailscale Funnel (server-linux) or Caddy (Oracle,
-# scripts/oracle/) publishes it in HTTPS.
+# PostgreSQL of this server, and the backend only listens locally — Tailscale Funnel (server-linux) or Caddy (the VPS,
+# scripts/vps/) publishes it in HTTPS.
 Environment=BDD_HOST=localhost
 Environment=BDD_PORT=5432
 Environment=SERVER_ADDRESS=127.0.0.1

@@ -46,7 +46,7 @@ bash scripts/deploy-ubuntu.sh --migrate-db
 Idem, mais **remplace la base du serveur** par un dump frais de la base locale (`scripts/backup-database.ps1`) ;
 demande confirmation (`--yes` pour ne pas la demander). Cible : `PHANTASMON_DEPLOY_HOST`
 (environnement, sinon `.env`). `--restore-dump <fichier>` fait de même avec un dump `pg_dump -Fc` donné au lieu de la
-base locale (utilisé par la migration vers Oracle, [`deploying-oracle.md`](deploying-oracle.md)).
+base locale (utilisé par `scripts/vps/copy-dev-to-prod.sh`, [`deploying-vps.md`](deploying-vps.md)).
 
 Le premier déploiement a utilisé `--migrate-db` : joueurs, Pokémon, Anchors et hubs de la machine de dev ont été
 repris tels quels.

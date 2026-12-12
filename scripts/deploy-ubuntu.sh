@@ -4,15 +4,16 @@
 #   scripts/deploy-ubuntu.sh --migrate-db  same, and first replace the server's database with a fresh dump of the
 #                                          local one (scripts/backup-database.ps1) — asks for confirmation
 #   --restore-dump <file>                  same as --migrate-db, but with that dump (pg_dump -Fc) instead of the local
-#                                          database: scripts/oracle/migrate-from-server-linux.sh passes server-linux's
+#                                          database: scripts/vps/copy-dev-to-prod.sh passes the dev server's
 #   --yes                                  no confirmation (with --migrate-db / --restore-dump)
 #   --no-events                            without the Phantasmon Events module (D-41): the server's addons/ is emptied
 #   --env-file <file>                      the settings and secrets this server gets, instead of .env (the production
 #                                          server has its own, apart from the dev server's: .env.prod)
 # When ../Phantasmon-Events/backend exists, its module is always built and kept in the server's addons-available/ (the
 # server manager can turn it on later); it is also put in addons/ (enabled) unless --no-events.
-# Target: PHANTASMON_DEPLOY_HOST (user@host), from the environment or else the .env; for the Oracle VM,
-# PHANTASMON_DEPLOY_HOST=ubuntu@<its address> (a user with sudo works too, see Documentation/guides/deploying-oracle.md).
+# Target: PHANTASMON_DEPLOY_HOST (user@host), from the environment or else the .env; for the production VPS,
+# PHANTASMON_DEPLOY_HOST=root@<its address> with --env-file .env.prod (a user with sudo works too, see
+# Documentation/guides/deploying-vps.md).
 # What it installs and how to run it: Documentation/guides/deploying-ubuntu.md.
 set -euo pipefail
 
@@ -87,7 +88,7 @@ elif ((MIGRATE)); then
 	cp "$DUMP" "$STAGE/migration.dump"
 fi
 
-# root (server-linux) runs the setup directly; another user (Oracle's 'ubuntu') stages in its home and goes through sudo.
+# root (server-linux) runs the setup directly; another user (e.g. 'ubuntu') stages in its home and goes through sudo.
 REMOTE_HOME="$(ssh -n "$HOST" 'echo $HOME')"
 SUDO="$(ssh -n "$HOST" '[ "$(id -u)" = 0 ] || echo sudo')"
 REMOTE_STAGE="$REMOTE_HOME/phantasmon-deploy-$(date +%s)"

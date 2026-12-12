@@ -1,8 +1,8 @@
 # Audit de performance du backend (2026-11-26)
 
 Branche `migration-oracle` (Phantasmon-Backend et Phantasmon-Events) ; celle du Backend est fusionnée dans `main`
-depuis le 2026-12-04. Objectif : moins de RAM, moins de latence, avant de
-passer sur une petite machine Oracle ([`../guides/deploying-oracle.md`](../guides/deploying-oracle.md)).
+depuis le 2026-12-04. Objectif : moins de RAM, moins de latence, avant de passer sur une petite machine (finalement
+un VPS, [`../guides/deploying-vps.md`](../guides/deploying-vps.md) ; Oracle Cloud, d'abord visé, est abandonné).
 
 ## Mesures de départ (server-linux, 2026-11-26)
 
@@ -48,6 +48,5 @@ Les gains ne sont **pas encore mesurés en production** : ils le seront au premi
    `synchronized` de Java 21.
 5. **Démarrage plus rapide** avec une archive CDS (Spring Boot sait la produire) ; à tester avec le chargement des
    add-ons par `PropertiesLauncher`.
-6. **Rétention des journaux** : 5 Go aujourd'hui (`phantasmon.logging.max-total-bytes`) ; 1 Go suffirait sur la machine
-   Oracle.
-7. **Sauvegardes hors de la machine** : copie quotidienne des dumps vers `server-linux` ou un stockage objet Oracle.
+6. **Rétention des journaux** : 5 Go aujourd'hui (`phantasmon.logging.max-total-bytes`) ; 1 Go suffirait sur le VPS.
+7. **Sauvegardes hors de la machine** : copie quotidienne des dumps vers `server-linux` ou un stockage objet.

@@ -14,7 +14,7 @@ exclusivement par le mod client [Phantasmon-Client](https://github.com/TrAdrienG
 | Comprendre le projet en 5 minutes | [`architecture/system-overview.md`](architecture/system-overview.md) |
 | Lancer le backend sur ma machine | [`guides/running.md`](guides/running.md) |
 | Déployer le backend sur le serveur Ubuntu | [`guides/deploying-ubuntu.md`](guides/deploying-ubuntu.md) |
-| Héberger le backend sur Oracle Cloud (gratuit) | [`guides/deploying-oracle.md`](guides/deploying-oracle.md) |
+| Héberger le backend sur un VPS (production) | [`guides/deploying-vps.md`](guides/deploying-vps.md) |
 | Héberger un backend pour sa propre communauté (en anglais) | [`guides/self-hosting.md`](guides/self-hosting.md) |
 | Appeler l'API | [`reference/rest-api.md`](reference/rest-api.md), [`reference/websocket-protocol.md`](reference/websocket-protocol.md) |
 | Savoir où en est le projet | [`project/status.md`](project/status.md), [`project/known-issues.md`](project/known-issues.md) |
@@ -40,7 +40,7 @@ Documentation/
 ├── guides/
 │   ├── running.md                  lancer en développement, jar, PostgreSQL Docker, dépannage
 │   ├── deploying-ubuntu.md         déploiement sur le serveur Ubuntu (systemd, Tailscale Funnel)
-│   ├── deploying-oracle.md         migration vers Oracle Cloud Always Free (Caddy, HTTPS)
+│   ├── deploying-vps.md            VPS de production (Caddy, HTTPS), dev et prod, copie des données
 │   ├── self-hosting.md             héberger son propre backend, pour une autre communauté (en anglais)
 │   ├── testing.md                  stratégie de test, Testcontainers, CI
 │   └── deployment.md               déploiement, infrastructure actuelle, sauvegardes
