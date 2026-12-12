@@ -53,7 +53,8 @@ if [[ -z "$(apt-cache policy postgresql-18 2>/dev/null | awk '/Candidate:/ {prin
 		> /etc/apt/sources.list.d/pgdg.list
 	apt-get update -qq
 fi
-apt-get install -y -qq postgresql-18 postgresql
+# Only 18: the "postgresql" meta-package would also pull the newest (19) and start a second cluster.
+apt-get install -y -qq postgresql-18 postgresql-client-18
 systemctl enable --now postgresql >/dev/null
 
 # ---------------------------------------------------------------- firewall (iptables of Oracle's images)
@@ -79,6 +80,9 @@ if ! command -v caddy >/dev/null 2>&1; then
 	apt-get update -qq
 	apt-get install -y -qq caddy
 fi
+# The log folder must exist and belong to caddy, or the configuration is refused (the package does not create it).
+install -d -o caddy -g caddy /var/log/caddy
+install -d /etc/caddy/conf.d
 GLOBAL=""
 [[ -n "$EMAIL" ]] && GLOBAL=$'{\n\temail '"$EMAIL"$'\n}\n\n'
 cat > /etc/caddy/Caddyfile <<EOF
@@ -86,7 +90,11 @@ ${GLOBAL}# Phantasmon backend (scripts/oracle/prepare-vm.sh). The backend listen
 # renews the certificate for ${DOMAIN} by itself, and passes WebSockets (/ws) through as they are.
 ${DOMAIN} {
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:8080
+	# Other services on this machine (the community site) add their paths here: /etc/caddy/conf.d/<name>.caddy.
+	import /etc/caddy/conf.d/*.caddy
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
 	log {
 		output file /var/log/caddy/phantasmon.log {
 			roll_size 20MiB
@@ -96,6 +104,8 @@ ${DOMAIN} {
 }
 EOF
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+# validate (run as root) creates the log file: give it back to caddy, or the service cannot open it.
+chown -R caddy:caddy /var/log/caddy
 systemctl enable caddy >/dev/null
 systemctl reload-or-restart caddy
 

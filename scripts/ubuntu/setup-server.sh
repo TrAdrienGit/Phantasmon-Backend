@@ -20,7 +20,8 @@ log() { echo "==> [server] $*"; }
 # ---------------------------------------------------------------- packages
 need=()
 command -v java >/dev/null 2>&1 || need+=(openjdk-21-jre-headless)
-dpkg -s postgresql >/dev/null 2>&1 || need+=(postgresql)
+# Any installed PostgreSQL server counts (prepare-vm.sh installs 18 alone: the "postgresql" meta-package would pull the newest).
+compgen -G '/usr/lib/postgresql/*/bin/postgres' >/dev/null || need+=(postgresql)
 command -v curl >/dev/null 2>&1 || need+=(curl)
 if ((${#need[@]})); then
 	log "Installing ${need[*]}..."
