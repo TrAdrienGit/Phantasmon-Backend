@@ -9,6 +9,8 @@
 #   - opens 80 and 443 in iptables when the image's INPUT chain ends with a REJECT (cloud images such as Oracle's);
 #   - Caddy in front of the backend: HTTPS with an automatic Let's Encrypt certificate, WebSocket included;
 #   - automatic security updates and fail2ban on SSH;
+#   - the community file share (mods, resource packs): /srv/phantasmon-share served at /files/ by Caddy, filled over
+#     SSH by the "share" user (same key as root's);
 #   - writes /etc/phantasmon/public-proxy, so the deployment leaves Tailscale Funnel off on this machine.
 set -euo pipefail
 
@@ -107,6 +109,26 @@ caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 chown -R caddy:caddy /var/log/caddy
 systemctl enable caddy >/dev/null
 systemctl reload-or-restart caddy
+
+# ---------------------------------------------------------------- file share (/files/)
+id share >/dev/null 2>&1 || useradd --create-home --home-dir /home/share --shell /bin/bash share
+install -d -o share -g share -m 755 /srv/phantasmon-share "/srv/phantasmon-share/Anciennes versions" /srv/phantasmon-share/site
+install -d -o share -g share -m 700 /home/share/.ssh /home/share/incoming
+if [[ -f /root/.ssh/authorized_keys ]]; then
+	install -o share -g share -m 600 /root/.ssh/authorized_keys /home/share/.ssh/authorized_keys
+fi
+cat > /etc/caddy/conf.d/phantasmon-share.caddy <<'CADDY'
+# The mods and resource packs: /files/ lists (JSON with "Accept: application/json") and serves /srv/phantasmon-share.
+redir /files /files/ 308
+handle_path /files/* {
+	root * /srv/phantasmon-share
+	header Cache-Control "public, max-age=300"
+	file_server browse
+}
+CADDY
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+chown -R caddy:caddy /var/log/caddy
+systemctl reload caddy
 
 mkdir -p /etc/phantasmon
 echo "caddy (https://${DOMAIN})" > /etc/phantasmon/public-proxy

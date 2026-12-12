@@ -109,12 +109,23 @@ l'écran de réglages de Phantasmon. Le serveur Minecraft des hubs miroirs (`mir
 Le site (projet privé `Phantasmon-Site`) tourne en deux exemplaires : sur le dev, publié par Funnel, et sur la prod, où
 Caddy lui envoie ses chemins. Chacun lit les tournois du backend de sa propre machine.
 
-## 9. Sauvegardes
+## 9. Le partage de fichiers (mods et packs de ressources)
+
+Depuis le 2026-12-12 les jars et les packs de ressources sont publics sur le VPS, plus sur Nextcloud :
+- Dossier `/srv/phantasmon-share` (propriétaire `share`), servi par Caddy sur `https://<domaine>/files/` (liste en JSON
+  avec `Accept: application/json`, que le site lit). `prepare-vm.sh` le crée. Les anciennes versions vont dans
+  `Anciennes versions/`, les fichiers modifiables de la ligue dans `site/` (`ligue.json`, `ligue.png`).
+- Envoi : le script Gradle de la machine de développement (`~/.gradle/init.d/phantasmon-cloud-upload.gradle`, hors dépôt)
+  envoie le jar par SSH, utilisateur `share`, alias `phantasmon-share` de `~/.ssh/config`, dans `/home/share/incoming`
+  puis renommé dans le dossier (jamais de fichier à moitié envoyé dans la liste).
+- Ce dossier n'est pas sauvegardé par le `pg_dump` : les jars se refont par un build.
+
+## 10. Sauvegardes
 
 Le `pg_dump` quotidien reste sur la machine (`/opt/phantasmon/backups`). Une copie hors de la machine (par exemple vers
 le dev) n'est pas encore en place.
 
-## 10. Revenir en arrière
+## 11. Revenir en arrière
 
 Le dev n'est jamais arrêté ni modifié par ces scripts : en cas de problème, remettre l'ancienne adresse dans les clients
 suffit. Les données écrites entre-temps sur la prod ne sont pas recopiées sur le dev.
