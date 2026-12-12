@@ -15,6 +15,7 @@ Identifiants : `BUG-n` (comportement incorrect), `SEC-n` (sécurité, voir [`sec
 |---|---|---|---|---|
 | BUG-7 | basse | Backend | `LiveBattleWebSocketIntegrationTest.theLobbyOffersTheFormatsAndStartsFree` échoue (branche `migration-oracle`, fusionnée dans `main` le 2026-12-04) : il attend 20 formats dans le lobby, le backend en propose 50 (constaté le 2026-12-01, aussi sur le code commité). Au démarrage du serveur, un avertissement signale aussi qu'un format proposé n'existe plus dans les données de Showdown. | Vérifier que le catalogue complet (« catalogue of every compatible Showdown format ») est bien voulu dans le lobby, puis aligner le test. |
 | BUG-14 | basse | Events (test) | `TournamentDatesIntegrationTest.datesOutOfOrderAreRefused` échoue de temps en temps (constaté le 2026-12-10) : il calcule deux fois « dans 60 s » et les dates diffèrent si la seconde change entre les deux. | Calculer la date une seule fois dans le test. |
+| BUG-15 | basse | Events | Hub miroir, coupure de moins de 30 s (lu dans le code le 2026-12-10, non reproduit) : le backend oublie l'abonnement du joueur (`MirrorService.onDisconnect`), mais `MirrorGhosts` et `MirrorCopy` se croient encore abonnés et ne le redemandent pas. Les changements de blocs n'arrivent plus jusqu'à la prochaine entrée dans le monde. | Se réabonner quand la connexion revient (`PhantasmonApi.isConnected`). |
 
 ## 2. TODO
 
