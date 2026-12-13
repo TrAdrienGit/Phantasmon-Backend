@@ -39,14 +39,14 @@ public final class BattleFormats {
 			Column.SINGLES, List.of(
 					"gen9nationaldex", "gen9nationaldexubers", "gen9nationaldexmonotype", "gen9nationaldexuu",
 					"gen9championsnationaldex", "gen9nationaldexru", "gen9nationaldexlc", "gen9nationaldex1v1",
-					"gen9nationaldexag", "gen9nationaldexmonotypeubers", "gen9nationaldexubersuu",
+					"gen9nationaldexag", "gen9nationaldexubersuu",
 					"gen9ou", "gen9anythinggoes", "gen9championsou", "gen9championsbssregmc", "gen9ubers", "gen9monotype",
 					"gen9uu", "gen91v1", "gen9ru", "gen9pu", "gen9nu", "gen9lc", "gen9zu", "gen9championsuu",
 					"gen9bssregi", "gen9ubersuu", "gen9lcuu"),
 			Column.DOUBLES, List.of(
 					"gen9nationaldexdoubles", "gen9nationaldexdoublesubers",
 					"gen9championsvgc2026regmc", "gen9doublesou", "gen9doublesubers", "gen9doublesuu", "gen92v2doubles",
-					"gen9vgc2024regg", "gen9vgc2025regi", "gen9championsdoubles", "gen9doubleslc"),
+					"gen9vgc2024regg", "gen9vgc2025regi", "gen9championsdoublesou", "gen9doubleslc"),
 			Column.RANDOM, List.of(
 					"gen9randombattle", "gen9randomdoublesbattle", "gen9monotyperandombattle", "gen9hackmonscup",
 					"gen9doubleshackmonscup"),

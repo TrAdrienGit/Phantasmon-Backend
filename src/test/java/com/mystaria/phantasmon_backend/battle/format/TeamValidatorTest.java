@@ -52,7 +52,7 @@ class TeamValidatorTest {
 		for (String id : BattleFormats.OFFERED) {
 			assertThat(formats.get(id)).as(id).isNotNull();
 		}
-		assertThat(formats.offered()).hasSize(53);
+		assertThat(formats.offered()).hasSize(BattleFormats.OFFERED.size());
 		assertThat(formats.get("gen9nationaldex").name()).isEqualTo("[Gen 9] National Dex");
 	}
 
@@ -194,13 +194,13 @@ class TeamValidatorTest {
 	@Test
 	void doublesFormatsAreOfferedAsDoubles() {
 		for (String id : List.of("gen9doublesou", "gen9doublesubers", "gen9doublesuu", "gen9nationaldexdoubles",
-				"gen9championsdoubles")) {
+				"gen9championsdoublesou")) {
 			assertThat(formats.get(id).doubles()).as(id).isTrue();
 			assertThat(formats.get(id).activeCount()).isEqualTo(2);
 		}
 		assertThat(formats.get("gen9ou").doubles()).isFalse();
 		assertThat(formats.get(BattleFormats.FREE).gameType()).isEqualTo(BattleFormats.SINGLES);
-		assertThat(formats.get("gen9championsdoubles").champions()).isTrue();
+		assertThat(formats.get("gen9championsdoublesou").champions()).isTrue();
 	}
 
 	@Test
@@ -209,7 +209,7 @@ class TeamValidatorTest {
 		assertThat(vgc.doubles()).isTrue();
 		assertThat(vgc.pickedTeamSize()).isEqualTo(4);
 		assertThat(vgc.adjustLevel()).isEqualTo(50);
-		assertThat(formats.get("gen9championsdoubles").pickedTeamSize()).isZero();
+		assertThat(formats.get("gen9championsdoublesou").pickedTeamSize()).isZero();
 		assertThat(formats.get("gen9doublesou").pickedTeamSize()).isZero();
 		assertThat(check("gen9championsvgc2026regmc", mon("mewtwo", null, "protect")).get(0))
 				.contains(new TeamValidator.Issue("BANNED", "Mewtwo"));

@@ -944,8 +944,9 @@ class LiveBattleWebSocketIntegrationTest {
 		JsonNode view = openLobby(aliceSession, alice, bobUuid, bobSession, bob);
 
 		assertThat(view.get("format_id").asString()).isEqualTo("free");
-		assertThat(view.get("formats")).hasSize(20);
-		assertThat(view.get("formats").get(1).get("id").asString()).isEqualTo("gen9nationaldex");
+		// The whole catalogue, in lobby order (BUG-7, 2026-12-13: it grew from 20 to every compatible Showdown format).
+		assertThat(view.get("formats")).hasSize(com.mystaria.phantasmon_backend.battle.format.BattleFormats.OFFERED.size());
+		assertThat(view.get("formats").get(0).get("id").asString()).isEqualTo("gen9nationaldex");
 		assertThat(view.get("own_team_issues").get(0)).isEmpty();
 	}
 
