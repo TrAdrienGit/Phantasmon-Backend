@@ -26,7 +26,7 @@ Organisation **par domaine** (pas par couche technique). Racine : `com.mystaria.
 | Paquet | Responsabilité | Classes principales |
 |---|---|---|
 | `auth` | Vérification Mojang, émission/validation des JWT, chaîne Spring Security | `AuthController`, `AuthChallengeService`, `MojangSessionClient`, `JwtService`, `JwtAuthenticationFilter`, `SecurityConfig` |
-| `player` | Identité des joueurs (UUID Mojang, dernier pseudo) | `Player`, `PlayerService.recordConnection` |
+| `player` | Identité des joueurs (UUID Mojang, dernier pseudo) ; suppression définitive d'un compte par le joueur ou un admin (D-45) | `Player`, `PlayerService.recordConnection`, `AccountController`, `AccountDeletionService` |
 | `pokemon` | CRUD, légalité IV/EV, PC et équipe (déplacer ou échanger) | `PokemonController`, `PokemonService`, `PokemonLegalityService`, `PokemonRepository` |
 | `trade` | Échanges REST asynchrones et échanges en direct (mémoire + transaction finale) | `TradeController`, `TradeService`, `LiveTradeService`, `LiveTradeSession` |
 | `battle` | Sessions de combat REST et combats en direct (invitation, hôte, relais, chrono, résultat) | `BattleController`, `BattleService`, `LiveBattleService`, `BattleSession` |

@@ -100,6 +100,12 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
   (Events avec Phantasmon imbriqué), Phantasmon seul en fichier additionnel
   (`Phantasmon-Client/Documentation/publication/release-checklist.md`).
 
+**2026-12-13 — Préparation de la 0.3.0** (validé en jeu du 2026-12-13 au 2026-12-14). Menu avec emblème, titre et icônes
+d'onglets ; musiques rangées par jeu sous des séparateurs repliables ; packs de ressources réunis en « Phantasmon
+Additional Resources » ; bouton retour de Cobblemon masqué pendant un replay ; BUG-7, BUG-14 et BUG-15 corrigés ;
+copie quotidienne des sauvegardes de la prod vers le serveur de dev ; versions 0.3.0 (Showtime 1.8.0 exigé). Plan :
+`Phantasmon-Client/Documentation/publication/preparation-release-0.3.0.md`.
+
 **2026-12-10 — Déconnexion sans quitter le monde** (validé en jeu le 2026-12-12). Adresse effacée ou changée, compte supprimé ou session
 expirée : hubs, avatars, PNJ, ambiances, roue, équipe Ghost, combats et échanges s'arrêtent aussitôt, et reviennent à la
 reconnexion. Même chose après 30 s de connexion perdue. Journal §4.116.

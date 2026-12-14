@@ -30,6 +30,7 @@ variables `BDD_*`.
 | `auth/JwtServiceTest`, `auth/JwtAuthenticationFilterTest` | Émission et validation des jetons, types access/refresh |
 | `auth/AuthControllerTest` | `POST /auth/session` (Mojang simulé), `POST /auth/refresh` |
 | `player/PlayerServiceTest` | Création et mise à jour des joueurs |
+| `player/AccountDeletionTest` | Suppression d'un compte par le joueur ou un admin, refus pour un admin ou un joueur en combat (D-45) |
 | `pokemon/PokemonLegalityServiceTest` | Règles IV/EV |
 | `pokemon/PokemonControllerTest` | CRUD, idempotence, PC/équipe, déplacements et échanges de places |
 | `pokemon/PokemonRepositoryTest` | Requêtes et contraintes SQL |
@@ -55,8 +56,7 @@ variables `BDD_*`.
 | `addon/CoreIndependenceTest` | Le cœur ne connaît Events que par le paquet `addon` (D-41) |
 | `PhantasmonBackendApplicationTests` | Démarrage du contexte |
 
-Environ 250 méthodes `@Test` au 2026-12-07. Connu : `LiveBattleWebSocketIntegrationTest.theLobbyOffersTheFormatsAndStartsFree`
-échoue (BUG-7 de [`project/known-issues.md`](../project/known-issues.md)).
+260 méthodes `@Test` au 2026-12-13, toutes vertes (BUG-7 et BUG-14 corrigés).
 
 ## 4. Pièges connus
 
@@ -67,6 +67,7 @@ Environ 250 méthodes `@Test` au 2026-12-07. Connu : `LiveBattleWebSocketIntegra
 | Une méthode « membres du groupe » exclut l'appelant | Vérifier ce qu'une méthode réutilisée exclut, pas seulement ce qu'elle renvoie |
 | Chaque `@SpringBootTest` créerait son propre fichier dans `log/` | Toujours déclarer `@SpringBootTest(properties = "phantasmon.logging.enabled=false")` |
 | Un `src/test/resources/application.properties` **masque** entièrement celui de `main` (pas de fusion), ce qui casse la résolution de `phantasmon.jwt.secret` | Ne pas en créer ; passer les surcharges par `@SpringBootTest(properties = …)` |
+| Les tests lisaient le cache Showdown local (`showdown-data/`), parfois périmé (BUG-7) | `src/test/resources/config/application.properties` (fusionné, lui) pointe `phantasmon.showdown.cache-dir` vers un dossier vide : les tests lisent l'instantané embarqué |
 
 ## 5. Intégration continue
 

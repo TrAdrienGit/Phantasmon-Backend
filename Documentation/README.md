@@ -3,8 +3,7 @@
 Service Spring Boot, source de vérité de Phantasmon (joueurs, Ghost Pokémon, échanges, combats), consommé
 exclusivement par le mod client [Phantasmon-Client](https://github.com/TrAdrienGit/Phantasmon-Client).
 
-**Dernière révision complète : 2026-12-07, sur le commit `b1d18f7` (branche `migration-oracle`, même contenu que `main`
-`f8b037b` après la fusion du 2026-12-04), avant la release 0.2.0.**
+**Dernière révision complète : 2026-12-14, sur le commit `04a0c82`, avant la release 0.3.0.**
 
 ## Par où commencer
 
