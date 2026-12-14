@@ -100,6 +100,9 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
   (Events avec Phantasmon imbriqué), Phantasmon seul en fichier additionnel
   (`Phantasmon-Client/Documentation/publication/release-checklist.md`).
 
+**2026-12-14 — Release 0.3.0** : Phantasmon, Events et backend 0.3.0, Showtime 1.8.0, publiés sur CurseForge et GitHub ;
+dev et prod en 0.3.0.
+
 **2026-12-13 — Préparation de la 0.3.0** (validé en jeu du 2026-12-13 au 2026-12-14). Menu avec emblème, titre et icônes
 d'onglets ; musiques rangées par jeu sous des séparateurs repliables ; packs de ressources réunis en « Phantasmon
 Additional Resources » ; bouton retour de Cobblemon masqué pendant un replay ; BUG-7, BUG-14 et BUG-15 corrigés ;
