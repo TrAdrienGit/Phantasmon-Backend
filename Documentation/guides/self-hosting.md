@@ -1,6 +1,6 @@
 # Hosting your own Phantasmon backend
 
-The guide for a community that wants its own Phantasmon network, linked to the mod pages on Modrinth and CurseForge.
+The guide for a community that wants its own Phantasmon network, linked to the mod page on CurseForge.
 English on purpose: it is read by people outside the project. The project's own deployment (French):
 [`deploying-ubuntu.md`](deploying-ubuntu.md).
 

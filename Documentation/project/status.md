@@ -96,7 +96,7 @@ compatibilité avec Battle Extras (3 mixins), musique du lobby jouée par Showti
   par l'onglet Replays du menu H (touche K supprimée) ; le menu de Showtime n'a plus de touche par défaut. Ordre des
   onglets du menu H : Replays, Hubs, pages `MAIN` des add-ons (Tournois), Musique, pages `TOOLS` (maître du jeu de
   trahison), Récompenses, Admins, Paramètres (`PhantasmonApi.MenuSlot`).
-- Publication préparée : un seul projet « Phantasmon » sur Modrinth et CurseForge, fichier principal = le bundle
+- Publication préparée : un seul projet « Phantasmon » sur CurseForge (Modrinth abandonné le 2026-12-14), fichier principal = le bundle
   (Events avec Phantasmon imbriqué), Phantasmon seul en fichier additionnel
   (`Phantasmon-Client/Documentation/publication/release-checklist.md`).
 
@@ -164,7 +164,7 @@ sans adresse de backend se voit proposer celle de la communauté, en un clic (`g
 |---|---|---|
 | Limitation de débit par joueur | Partie 2 §13 | WebSocket limité (40 messages/s par connexion, SEC-5) ; rien côté REST (D-20) |
 | Sauvegardes hors serveur | Partie 3 §I, Phase 10 | Backend en production sur Ubuntu (2026-10-19) avec sauvegarde quotidienne locale ; copie hors serveur à faire (TODO-16) ; pas d'archivage WAL (LIM-8) |
-| Publication sur Modrinth | Partie 3 §J, Phase 10 | Publié sur CurseForge (un seul projet, bundle en fichier principal) ; pas sur Modrinth. Liste de contrôle dans `Phantasmon-Client/Documentation/publication/` |
+| Publication sur Modrinth | Partie 3 §J, Phase 10 | Publié sur CurseForge (un seul projet, bundle en fichier principal) ; Modrinth abandonné le 2026-12-14. Liste de contrôle dans `Phantasmon-Client/Documentation/publication/` |
 
 ## 4. Bugs connus, TODO et dette technique
 
