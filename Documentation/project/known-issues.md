@@ -16,11 +16,10 @@ Identifiants : `BUG-n` (comportement incorrect), `SEC-n` (sécurité, voir [`sec
 
 ## 2. TODO
 
-> **En suspens (2026-10-06)** : TODO-16 attend la phase 10 ; TODO-21 est un polissage au fil de l'eau.
+> **En suspens (2026-10-06)** : TODO-21 est un polissage au fil de l'eau.
 
 | ID | Priorité | Dépôt | Action |
 |---|---|---|---|
-| TODO-16 | moyenne | Serveur Ubuntu | **Sauvegarde quotidienne en place depuis le 2026-10-19** (timer `phantasmon-backup`, 14 jours + hebdomadaires 92 jours, `guides/deploying-ubuntu.md`). Reste : copier les dumps hors du serveur (autre machine ou cloud), une panne de disque les emporterait avec la base. |
 | TODO-21 | basse | Client | Effets sonores : premiers sons faits (PC, boutons de confirmation, journal §4.87) embarqués dans le mod (`assets/phantasmon/sounds/sfx/`) ; d'autres à venir. |
 | TODO-29 | basse | Client + Backend | Network : Hubs privés (Anchor ou Hub réservé à un groupe, par code d'invitation). Jalon 1 = un seul Hub public (cahier des charges Network §5.3). |
 | TODO-30 | basse | Backend | Network : instances multiples du Hub au-delà de 50 joueurs (aujourd'hui : refus `ERROR_HUB_FULL`). |
@@ -78,6 +77,7 @@ Identifiants : `BUG-n` (comportement incorrect), `SEC-n` (sécurité, voir [`sec
 | TODO-1 | 2026-10-03 | URL du backend configurable : `backend_url` dans `config/phantasmon.json` (créé au premier lancement, défaut = machine de dev, lu au lancement). Test `BackendUrlFileTest`. |
 | TODO-4 | 2026-12-07 | Version unique **0.2.0** (première publication) : client et Events (`gradle.properties`), backend et module serveur d'Events (`build.gradle`), `phantasmon.version.current`. `min-supported` reste à 0.1.0 tant que le protocole ne change pas. Le correctif monte seul à chaque build local. |
 | TODO-5 | 2026-10-03 | Sauvegardes : `scripts/backup-database.ps1` (base native ou conteneur Docker, détection automatique ; rotation 14 jours / hebdomadaire 92 jours) et `scripts/test-restore.ps1` (restauration dans un conteneur jetable), testés sur les deux sources. Reste la planification (TODO-16) ; WAL non fait (LIM-8). |
+| TODO-16 | 2026-12-14 | Sauvegardes hors machine : la prod (VPS) fait son `pg_dump` chaque nuit à 4 h ; à 5 h, le dev (`server-linux`) les copie dans `/data/backups/phantasmon-prod/` par une clé en lecture seule (`rrsync -ro`), même rotation (14 j / 92 j). Sens unique : la prod n'a aucun accès au dev, le dev n'est pas sauvegardé. Restauration essayée. `guides/deploying-vps.md` §10, `scripts/vps/setup-backup-pull.sh`. |
 | TODO-6 | 2026-10-03 | PostgreSQL natif de la machine de dev : `listen_addresses = 'localhost'` (fait à la main, copie `postgresql.conf.bak-2026-10-03`). Vérifié : écoute sur `127.0.0.1` et `::1` seulement, port 5432 injoignable via Tailscale, backend `/health` UP. |
 | TODO-8 | 2026-10-03 | Commentaires de code et de configuration pointent vers les nouveaux documents (19 références, sections vérifiées). Seule exception, volontaire : `V7__trades_pokemon_history_without_fk.sql` garde `PHANTASMON_DB_SCHEMA.md §6` (migration appliquée, somme de contrôle Flyway) ; c'est `reference/database-schema.md` §6. |
 | TODO-9 | 2026-10-03 | Javadocs corrigées : `ClientCommonPacketListenerImplMixin` (premier des 7 Mixins), `PhantasmonKeybinds` (4 touches : P, O, G, B), `BackendHealthPinger` (URL de `config/phantasmon.json`), `RequestLoggingFilter` / `LogRetentionService` (`SessionLogFileEnvironmentPostProcessor`, pas de `logback-spring.xml`), `PhantasmonWebSocketHandler` (messages `Battle*` routés vers `LiveBattleService`). En plus : `&` brut dans `PokemonUpdateRequest` qui faisait échouer `./gradlew javadoc`. |

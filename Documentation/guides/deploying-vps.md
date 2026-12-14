@@ -122,8 +122,26 @@ Depuis le 2026-12-12 les jars et les packs de ressources sont publics sur le VPS
 
 ## 10. Sauvegardes
 
-Le `pg_dump` quotidien reste sur la machine (`/opt/phantasmon/backups`). Une copie hors de la machine (par exemple vers
-le dev) n'est pas encore en place.
+Le `pg_dump` quotidien (4 h, `phantasmon-backup.timer`) reste sur la machine (`/opt/phantasmon/backups`, 14 jours en
+`daily/`, 92 jours en `weekly/`).
+
+**Copie vers le dev** (depuis le 2026-12-14, sens unique) : chaque nuit à 5 h, `server-linux` vient chercher les dumps
+et les garde dans `/data/backups/phantasmon-prod/` (lisible par root seulement, même rotation). La prod n'a aucun accès
+au dev, et le dev n'est pas sauvegardé. Rien n'est effacé sur le dev parce que la prod l'a effacé : une prod perdue
+laisse ses copies.
+
+- Installation, depuis la machine de dev (Git Bash), relançable sans dégât :
+  `bash scripts/vps/setup-backup-pull.sh phantasmon-prod root@<adresse du dev>`.
+- Sur la prod : l'utilisateur `backup-pull` (sans mot de passe, groupe `postgres` pour lire les dumps) n'accepte que la
+  clé du dev, forcée à `rrsync -ro /opt/phantasmon/backups` : pas de shell, rien hors du dossier, aucune écriture.
+- Sur le dev : clé `/root/.ssh/phantasmon-prod-backup`, réglages `/etc/phantasmon/prod-backup-pull.conf` (adresse de la
+  prod, sans secret), script `/opt/phantasmon/pull-prod-backups.sh`, `phantasmon-prod-backup-pull.timer`. Le service
+  échoue si le dernier dump a plus de deux jours (la sauvegarde de la prod s'est arrêtée) :
+  `systemctl status phantasmon-prod-backup-pull`.
+- Restaurer une copie : `pg_restore --no-owner --no-acl -d <base vide> <dump>` (essai fait le 2026-12-14 dans une base
+  jetable du dev : 26 tables, base supprimée ensuite).
+- Défaire : sur le dev, `systemctl disable --now phantasmon-prod-backup-pull.timer` ; sur la prod,
+  `userdel -r backup-pull`.
 
 ## 11. Revenir en arrière
 

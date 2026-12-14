@@ -1,0 +1,12 @@
+[Unit]
+Description=Nightly copy of the production server's Phantasmon database dumps
+
+[Timer]
+# After the production's own dump (4 am, up to 10 min late).
+OnCalendar=*-*-* 05:00:00
+# The dev server was off at 5 am: the copy runs at the next boot.
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

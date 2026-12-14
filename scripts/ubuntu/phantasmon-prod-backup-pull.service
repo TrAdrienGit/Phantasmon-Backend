@@ -1,0 +1,8 @@
+[Unit]
+Description=Copy the production server's Phantasmon database dumps to this dev server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/phantasmon/pull-prod-backups.sh
