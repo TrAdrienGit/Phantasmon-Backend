@@ -47,7 +47,7 @@ Lues depuis l'environnement système, ou depuis un fichier `.env` à la racine d
 | `phantasmon.logging.directory` | `log` | Relatif au répertoire de lancement |
 | `phantasmon.logging.max-total-bytes` | `5368709120` (5 Gio) | Plafond du dossier de logs |
 | `phantasmon.logging.max-age-days` | `30` | Âge maximal d'un fichier de log, parties compressées comprises (D-45 ; annoncé dans la politique de confidentialité) |
-| `phantasmon.version.current` | `0.2.0` | Renvoyée par `GET /version` |
+| `phantasmon.version.current` | `0.3.0` | Renvoyée par `GET /version` |
 | `phantasmon.version.min-supported` | `0.1.0` | En dessous, le client refuse de se connecter |
 | `phantasmon.presence.ttl` | `PT30S` | Délai sans heartbeat avant retrait de la présence |
 | `phantasmon.presence.sweep-interval-ms` | `10000` | Période du balayage TTL |

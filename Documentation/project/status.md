@@ -39,8 +39,8 @@ validés en jeu le 2026-10-07.**
 **2026-12-01 — Dépôts publics sans information personnelle** (déployé et validé le 2026-12-01). Noms, adresses et chemins remplacés par le pseudo et des valeurs d'exemple. La cible du déploiement et l'adresse du partage de téléchargements se règlent dans le `.env` du Backend. Les commentaires des migrations déjà appliquées restent tels quels.
 
 **Découpage en mods (depuis le 2026-10-29).** La mise en scène des combats est le mod **Cobblemon Battle Showtime**
-(D-37, D-40), dont Phantasmon dépend (`>=1.7.39 <2.0.0`). **Phantasmon Events** est un add-on qui dépend de Phantasmon
-(`>=0.2.27 <0.3.0` depuis le 2026-12-10). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
+(D-37, D-40), dont Phantasmon dépend (`>=1.8.0 <2.0.0` depuis la 0.3.0). **Phantasmon Events** est un add-on qui dépend de Phantasmon
+(`>=0.3.0 <0.4.0` depuis la 0.3.0). **Séparé le 2026-11-10 (D-41, TODO-35)** : le backend Phantasmon ne connaît Events que par
 ses points d'extension (`addon`) et charge le module `Phantasmon-Events/backend` depuis son dossier `addons/` ;
 sans lui, Phantasmon tourne seul. Les IA des PNJ sont dans le mod Events.
 **Depuis le 2026-11-10, les tests se font sans Events** : backend déployé avec `--no-events`, clients
